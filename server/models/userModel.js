@@ -1,5 +1,6 @@
 const pool = require('../db');
 
+
 class User {
 
     static async create(userData) {
@@ -44,3 +45,5 @@ class User {
     }
 
 }
+
+module.exports = User;

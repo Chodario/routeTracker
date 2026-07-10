@@ -1,7 +1,9 @@
 import { Route, BrowserRouter as Router, Routes } from 'react-router-dom';
 import Home from './pages/Home';
 import About from './pages/About';
-import LoginRegister from './pages/LoginRegister';
+import Register from './pages/Register';
+import Login from './pages/Login';
+
 
 
 function App() {
@@ -11,7 +13,8 @@ function App() {
             <Routes>
                   <Route path='/' element={<Home />} />
                   <Route path='/about' element={<About />} />
-                  <Route path='/login-register' element={<LoginRegister />} />
+                  <Route path='/login' element={<Login />} />
+                  <Route path='/register' element={<Register />} />
             </Routes>
         </Router>
     )
