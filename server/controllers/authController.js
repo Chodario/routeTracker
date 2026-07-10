@@ -1,5 +1,5 @@
 const bcrypt = require('bcrypt');
-const jwt = require('sonwebtoken');
+const jwt = require('jsonwebtoken');
 const User = require('../models/userModel');
 
 
