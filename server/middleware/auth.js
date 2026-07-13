@@ -32,7 +32,16 @@ const authenticate = async (req, res, next) => {
             });
         }
 
-        req.user = decoded;
+        req.user = {
+            id: user.id,
+            username: user.username,
+            email: user.email,
+            role: user.role,
+            is_active: user.is_active,
+            is_verified: user.is_verified,
+            tokenData: decoded,
+        };
+
             next();
 
     } catch (error) {

@@ -16,9 +16,11 @@ function AuthForm ({ type, onSubmit, isLoading, error }: AuthFormProps) {
 
     return (
         <form onSubmit={handleSubmit(onSubmit)}>
+
             <h2>{isLogin ? 'Welcome Back' : 'Create Account'}</h2>
 
             {error && <div className="error-message">{error}</div>}
+
 
             {!isLogin && (
                 <div className='form-group'>
@@ -33,21 +35,39 @@ function AuthForm ({ type, onSubmit, isLoading, error }: AuthFormProps) {
                 </div>
             )}
 
-            <div className='form-group'>
-                <label htmlFor='email'>Email</label>
-                <input 
-                    id='email'
-                    type='text'
-                    {...register('email', { 
-                        required: 'Email is required',
-                        pattern: { 
-                            value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-                            message: 'Invalid email address'
-                        }
-                    })}
-                />
-            </div>
+
+            {isLogin ? (
+                <div className='form-group'>
+                    <label htmlFor='loginIdentifier'>Username or Email</label>
+                    <input 
+                        id='loginIdentifier'
+                        type='text'
+                        placeholder='Enter your username or email'
+                        {...register('loginIdentifier', { 
+                            required: 'Username or email is required',
+                        })}
+                    />
+                    {errors.loginIdentifier && <span className="error">{String(errors.loginIdentifier.message)}</span>}
+                </div>
+            ) : (
+                <div className='form-group'>
+                    <label htmlFor='email'>Email</label>
+                    <input 
+                        id='email'
+                        type='text'
+                        {...register('email', { 
+                            required: 'Email is required',
+                            pattern: { 
+                                value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
+                                message: 'Invalid email address'
+                            }
+                        })}
+                    />
+                    {errors.email && <span className="error">{String(errors.email.message)}</span>}
+                </div>
+            )}
             
+
             <div className='form-group'>
                 <label htmlFor='password'>Password</label>
                 <input 
@@ -59,6 +79,7 @@ function AuthForm ({ type, onSubmit, isLoading, error }: AuthFormProps) {
                     })}
                 />
             </div>
+
 
             {!isLogin && (
                 <div className='form-group'>
@@ -73,9 +94,11 @@ function AuthForm ({ type, onSubmit, isLoading, error }: AuthFormProps) {
                     />
                 </div>
             )}
+
             <button type='submit' disabled={isLoading}>
                 {isLoading ? 'Submitting...' : (isLogin ? 'Sign In' : 'Create Account')}
             </button>
+            
         </form>
     )
 }

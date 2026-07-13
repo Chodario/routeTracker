@@ -29,6 +29,12 @@ class User {
         return result.rows[0];
     }
 
+    static async findByEmailOrUsername(identifier) {
+        const query = 'SELECT * FROM users WHERE email = $1 OR username = $1';
+        const result  = await pool.query(query, [identifier]);
+        return result.rows[0];
+    }
+
     static async findById(id) {
         const query = `
             SELECT id, username, email, is_verified, is_active, role, created_at

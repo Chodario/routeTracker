@@ -9,6 +9,7 @@ function Home() {
         <div>
             <div>Home</div>
             <div onClick={() => navigate('/register')}>Register</div>
+            <div onClick={() => navigate('/login')}>Login</div>
         </div>
     )
 }
