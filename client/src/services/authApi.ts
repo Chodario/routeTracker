@@ -1,13 +1,5 @@
-import axios from 'axios';
+import api, { handleApiError } from './apiClient';
 
-const BASE_URL = 'http://localhost:5000';
-
-const api = axios.create({
-    baseURL: BASE_URL,
-    headers: {
-      'Content-Type': 'application/json',
-    },
-});
 
 export const registerUser = async (userData) => {
     

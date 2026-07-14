@@ -1,6 +1,6 @@
 import AuthForm from '../components/AuthForm';
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { registerUser } from '../services/authApi' 
 
 
@@ -25,7 +25,7 @@ function Register() {
             
             localStorage.setItem('token', result.token);
             localStorage.setItem('user', JSON.stringify(result.user));
-            navigate('/dashboard');
+            navigate('/feed');
             
         } catch (error: any) {
             setError(error.message || 'Registration failed');
@@ -37,12 +37,15 @@ function Register() {
     return (
         <div>
             <div>Register</div>
-            <AuthForm 
-                type='register'
-                onSubmit={onSubmit}
-                isLoading={isLoading}
-                error={error}
-            />
+                <AuthForm 
+                    type='register'
+                    onSubmit={onSubmit}
+                    isLoading={isLoading}
+                    error={error}
+                />
+                <div>
+                    Alerady have an account? <Link to="/login">Login</Link>
+                </div>
         </div>
     )
 }

@@ -1,9 +1,10 @@
 import { useNavigate } from "react-router-dom"
 import { logoutUser } from "../services/authApi";
 import { useEffect, useState } from "react";
+import TopBar from '../components/SideBar';
 
 
-function Dashboard() {
+function Feed() {
 
     const navigate = useNavigate();
     const [user, setUser] = useState<any>(null);
@@ -46,18 +47,10 @@ function Dashboard() {
 
     return (
         <div>
-            <div>Dashboard</div>
-            {user && (
-                <p>Welcome, <strong>{user.username}</strong>! (ID: {user.id})</p>
-            )}
-            <button 
-                    onClick={handleLogout}
-                    disabled={isLoggingOut}
-            >
-                {isLoggingOut ? 'Logging out...' : 'Logout'}
-            </button>
+            <div>Feed</div>
+            
         </div>
     )
 }
 
-export default Dashboard;
+export default Feed;

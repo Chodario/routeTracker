@@ -10,3 +10,22 @@ CREATE TABLE users (
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE TABLE user_routes (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    route_type VARCHAR(50) NOT NULL,
+    name VARCHAR(100) NOT NULL,
+    grade VARCHAR(20) NOT NULL,
+    style VARCHAR(50) NOT NULL,
+    route_date DATE,           
+    height INTEGER,           
+    crag VARCHAR(100),
+    city VARCHAR(100),
+    country VARCHAR(100),
+    belayer VARCHAR(100),
+    comment TEXT,
+    visibility VARCHAR(20) DEFAULT 'private' CHECK (visibility IN ('private', 'public', 'shared')),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);

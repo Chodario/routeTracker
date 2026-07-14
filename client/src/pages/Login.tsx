@@ -26,7 +26,7 @@ function Login() {
 
             console.log('Login successful:', result.user);
 
-            navigate('/dashboard');
+            navigate('/feed');
 
         } catch (error) {
 
