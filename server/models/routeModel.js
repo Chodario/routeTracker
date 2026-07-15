@@ -233,3 +233,5 @@ class Route {
         return result.rows;
     }
 }
+
+module.exports = Route;

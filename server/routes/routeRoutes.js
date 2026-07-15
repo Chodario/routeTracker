@@ -14,3 +14,5 @@ router.put('/:id', routeController.updateRoute);
 router.put('/bulk', routeController.bulkUpdateRoutes);
 router.delete('/:id', routeController.deleteRoute);
 router.delete('/bulk', routeController.bulkDeleteRoutes);
+
+module.exports = router;

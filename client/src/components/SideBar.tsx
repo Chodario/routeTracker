@@ -13,7 +13,7 @@ function SideBar({ user, onLogout, isLoggingOut, collapsed, onToggleCollapse }: 
     const location = useLocation();
 
     return (
-        <div className={`sticky top-0 flex flex-col border-r border-black w-[100px] h-screen bg-white-600`}>
+        <div className={`sticky top-0 flex flex-col border-r border-black w-[100px] h-full bg-white-600`}>
             <div>SideBar</div>
             <Link to='/feed'>Feed</Link>
             <Link to='/routes'>Routes</Link>

@@ -41,7 +41,7 @@ function Layout() {
     };
 
     return (
-        <div className="flex min-h-screen bg-gray-50">
+        <div className="flex h-full w-full">
             <SideBar 
                 user={user} 
                 onLogout={handleLogout}
@@ -49,7 +49,7 @@ function Layout() {
                 collapsed={sidebarCollapsed}
                 onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
             />
-            <main className="page-content">
+            <main className="w-full">
                 <Outlet />
             </main>
         </div>

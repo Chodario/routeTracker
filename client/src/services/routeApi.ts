@@ -1,7 +1,7 @@
 import api, { handleApiError } from './apiClient';
 
 
-export const createRoute = async (routeData) => {
+export const createRoute = async (routeData: any) => {
     try {
         const response = await api.post('/api/routes', routeData);
         return response.data;
