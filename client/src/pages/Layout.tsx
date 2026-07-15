@@ -2,13 +2,22 @@ import { useEffect, useState } from 'react';
 import { useNavigate, Outlet } from 'react-router-dom';
 import SideBar from '../components/SideBar';
 import { logoutUser } from '../services/authApi';
+import { useWindowWidth } from '../hooks/useWindowWidth';
+
 
 function Layout() {
 
     const navigate = useNavigate();
     const [user, setUser] = useState<any>(null);
     const [isLoggingOut, setIsLoggingOut] = useState(false);
-    const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+    const windowWidth = useWindowWidth();
+    const isMobile = windowWidth < 768;
+
+    const [collapsed, setCollapsed] = useState(isMobile);
+
+    useEffect(() => {
+        setCollapsed(isMobile);
+    }, [isMobile]);
 
     useEffect(() => {
         const token = localStorage.getItem('token');
@@ -46,10 +55,9 @@ function Layout() {
                 user={user} 
                 onLogout={handleLogout}
                 isLoggingOut={isLoggingOut}
-                collapsed={sidebarCollapsed}
-                onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
+                collapsed={collapsed}
             />
-            <main className="w-full">
+            <main className="flex-1 min-w-0">
                 <Outlet />
             </main>
         </div>

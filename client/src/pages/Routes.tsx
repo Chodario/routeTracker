@@ -1,13 +1,55 @@
 import RoutesTopBar from "../components/RoutesTopBar";
-import { useState } from "react";
+import RouteCard from "../components/RouteCard";
+import { useState, useEffect } from "react";
 import AddRouteModal from '../components/AddRouteModal';
-import { createRoute } from '../services/routeApi';
+import { createRoute, getUserRoutes, deleteRoute } from '../services/routeApi';
+
+interface Route {
+    id: number;
+    name: string;
+    grade: string;
+    route_type: string;
+    style: string;
+    route_date: string | null;
+    height: number | null;
+    crag: string | null;
+    city: string | null;
+    country: string | null;
+    belayer: string | null;
+    comment: string | null;
+    visibility: string;
+    created_at: string;
+}
+
+type ViewMode = 'list' | 'grid';
 
 function MyRoutes() {
 
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
-    const [routes, setRoutes] = useState([]);
+    const [routes, setRoutes] = useState<Route[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState('');
+    const [viewMode, setViewMode] = useState<ViewMode>('list');
+
+
+    const fetchRoutes = async () => {
+        setLoading(true);
+        setError('');
+        try {
+            const response = await getUserRoutes();
+            setRoutes(response.routes || []);
+        } catch (error: any) {
+            console.error('Failed to fetch routes:', error);
+            setError(error.message || 'Failed to load routes');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        fetchRoutes();
+    }, []);
 
     const handleAddRoute = () => {
         setIsModalOpen(true);
@@ -41,10 +83,121 @@ function MyRoutes() {
         }
     };
 
+    const handleDeleteRoute = async (id: number) => {
+        if (!confirm('Are you sure you want to delete this route?')) return;
+        
+        try {
+            await deleteRoute(id);
+            setRoutes(routes.filter(route => route.id !== id));
+        } catch (error) {
+            console.error('Failed to delete route:', error);
+            alert('Failed to delete route');
+        }
+    };
+
+    const handleEditRoute = (id: number) => {
+        // TODO: Open edit modal
+        console.log('Edit route:', id);
+    };
+
     return (
-        <div className="w-full h-full">
-            <RoutesTopBar onAddRoute={handleAddRoute}/>
-            <div>Routes</div>
+        <div className="w-full h-full bg-gray-50">
+            <RoutesTopBar onAddRoute={handleAddRoute} routeCount={routes.length} />
+            <div className="py-4 px-2 bg-gray-100 flex flex-col items-center">
+                <div className="flex items-center justify-between w-19/20 mb-4">
+                    <div className="text-sm text-gray-500">Showing routes</div>
+                    <div className="flex items-center gap-1 p-1 bg-gray-100 rounded-lg">
+                        <button
+                            onClick={() => setViewMode('list')}
+                            className={`p-2 rounded transition-colors ${
+                                viewMode === 'list' 
+                                    ? 'bg-white text-gray-900 shadow-sm' 
+                                    : 'text-gray-500 hover:text-gray-700'
+                            }`}
+                            title="List view"
+                        >
+                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                            </svg>
+                        </button>
+                        <button
+                            onClick={() => setViewMode('grid')}
+                            className={`p-2 rounded transition-colors ${
+                                viewMode === 'grid' 
+                                    ? 'bg-white text-gray-900 shadow-sm' 
+                                    : 'text-gray-500 hover:text-gray-700'
+                            }`}
+                            title="Grid view"
+                        >
+                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                {loading ? (
+                    // Loading skeleton
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        {[1, 2, 3, 4, 5, 6].map((i) => (
+                            <div key={i} className="bg-white rounded-lg shadow p-4 animate-pulse">
+                                <div className="h-4 bg-gray-200 rounded w-3/4 mb-2"></div>
+                                <div className="h-3 bg-gray-200 rounded w-1/2 mb-4"></div>
+                                <div className="h-20 bg-gray-200 rounded"></div>
+                            </div>
+                        ))}
+                    </div>
+                ) : error ? (
+                    // Error state
+                    <div className="bg-red-50 border border-red-200 rounded-lg p-6 text-center">
+                        <p className="text-red-600">{error}</p>
+                        <button
+                            onClick={fetchRoutes}
+                            className="mt-2 px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700 transition-colors"
+                        >
+                            Retry
+                        </button>
+                    </div>
+                ) : routes.length === 0 ? (
+                    // Empty state
+                    <div className="bg-white rounded-lg shadow p-12 text-center">
+                        <div className="text-6xl mb-4">🧗</div>
+                        <h3 className="text-xl font-semibold text-gray-900 mb-2">No routes yet</h3>
+                        <p className="text-gray-500 mb-4">Start tracking your climbing adventures!</p>
+                        <button
+                            onClick={handleAddRoute}
+                            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                        >
+                            + Add Your First Route
+                        </button>
+                    </div>
+                ) : (
+                    <div className={viewMode === 'list' ? 'flex flex-col justify-center w-19/20' : 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4'}>
+                        <div className='bg-white text-gray-800 w-full border-b border-gray-200 flex items-center h-[30px] pr-2'>
+                            <div className="text-center font-bold min-w-[35px] w-[35px] border-r border-gray-400">#</div>
+                            <div className="text-[14px] px-2 font-semibold text-center min-w-[100px] w-[100px] border-r border-gray-400">Date</div>
+                            <div className="text-[14px] px-2 font-semibold text-center min-w-[120px] md:w-1/4 w-3/8 border-r border-gray-400">Name</div>
+                            <div className="text-[14px] px-2 font-semibold text-center min-w-[55px] w-[55px] border-r border-gray-400">Grade</div>
+                            <div className="text-[14px] px-2 font-semibold text-center min-w-[51px] w-[51px] border-r border-gray-400">Style</div>
+                            <div className="text-[14px] px-2 font-semibold text-center min-w-[45px] md:w-1/6 w-1/4 md:border-r border-gray-400">Crag</div>
+                            <div className="text-[14px] px-2 font-semibold text-center min-w-[45px] w-1/6 border-r border-gray-400 hidden md:block">City</div>
+                            <div className="text-[14px] px-2 font-semibold text-center min-w-[45px] w-1/6 lg:border-r border-gray-400 hidden md:block">Country</div>
+                            <div className="text-[14px] px-2 font-semibold text-center min-w-[45px] w-1/6 lg:border-r border-gray-400 hidden lg:block">Belayer</div>
+                            <div className="text-[14px] px-2 font-semibold text-center min-w-[45px] w-1/5 hidden lg:block">Comment</div>
+                        </div>
+
+                        {routes.map((route, index) => (
+                            <RouteCard
+                                key={route.id}
+                                route={route}
+                                onDelete={handleDeleteRoute}
+                                onEdit={handleEditRoute}
+                                viewMode={viewMode}
+                                index={index + 1}
+                            />
+                        ))}
+                    </div>
+                )}
+            </div>
             <AddRouteModal 
                 isOpen={isModalOpen}
                 onClose={handleCloseModal}

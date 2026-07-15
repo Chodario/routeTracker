@@ -1,6 +1,6 @@
 
 
-function RoutesTopBar({ onAddRoute }) {
+function RoutesTopBar({ onAddRoute, routeCount }) {
 
     return (
         <div className="sticky top-0 flex items-center h-[40px] w-full border-b border-black">
