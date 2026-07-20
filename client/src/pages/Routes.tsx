@@ -19,6 +19,7 @@ interface Route {
     comment: string | null;
     visibility: string;
     created_at: string;
+    updated_at: string;
 }
 
 type ViewMode = 'list' | 'grid';
@@ -136,7 +137,6 @@ function MyRoutes() {
                     </div>
                 </div>
                 {loading ? (
-                    // Loading skeleton
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                         {[1, 2, 3, 4, 5, 6].map((i) => (
                             <div key={i} className="bg-white rounded-lg shadow p-4 animate-pulse">
@@ -147,7 +147,6 @@ function MyRoutes() {
                         ))}
                     </div>
                 ) : error ? (
-                    // Error state
                     <div className="bg-red-50 border border-red-200 rounded-lg p-6 text-center">
                         <p className="text-red-600">{error}</p>
                         <button
@@ -158,7 +157,6 @@ function MyRoutes() {
                         </button>
                     </div>
                 ) : routes.length === 0 ? (
-                    // Empty state
                     <div className="bg-white rounded-lg shadow p-12 text-center">
                         <div className="text-6xl mb-4">🧗</div>
                         <h3 className="text-xl font-semibold text-gray-900 mb-2">No routes yet</h3>
@@ -171,19 +169,23 @@ function MyRoutes() {
                         </button>
                     </div>
                 ) : (
-                    <div className={viewMode === 'list' ? 'flex flex-col justify-center w-19/20' : 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4'}>
-                        <div className='bg-white text-gray-800 w-full border-b border-gray-200 flex items-center h-[30px] pr-2'>
-                            <div className="text-center font-bold min-w-[35px] w-[35px] border-r border-gray-400">#</div>
-                            <div className="text-[14px] px-2 font-semibold text-center min-w-[100px] w-[100px] border-r border-gray-400">Date</div>
-                            <div className="text-[14px] px-2 font-semibold text-center min-w-[120px] md:w-1/4 w-3/8 border-r border-gray-400">Name</div>
-                            <div className="text-[14px] px-2 font-semibold text-center min-w-[55px] w-[55px] border-r border-gray-400">Grade</div>
-                            <div className="text-[14px] px-2 font-semibold text-center min-w-[51px] w-[51px] border-r border-gray-400">Style</div>
-                            <div className="text-[14px] px-2 font-semibold text-center min-w-[45px] md:w-1/6 w-1/4 md:border-r border-gray-400">Crag</div>
-                            <div className="text-[14px] px-2 font-semibold text-center min-w-[45px] w-1/6 border-r border-gray-400 hidden md:block">City</div>
-                            <div className="text-[14px] px-2 font-semibold text-center min-w-[45px] w-1/6 lg:border-r border-gray-400 hidden md:block">Country</div>
-                            <div className="text-[14px] px-2 font-semibold text-center min-w-[45px] w-1/6 lg:border-r border-gray-400 hidden lg:block">Belayer</div>
-                            <div className="text-[14px] px-2 font-semibold text-center min-w-[45px] w-1/5 hidden lg:block">Comment</div>
-                        </div>
+                    <div className={viewMode === 'list' ? 'flex flex-col justify-center w-19/20' : 'grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4'}>
+                        
+                        {viewMode === 'list' && (
+                            <div className='bg-white text-gray-800 w-full border-b border-gray-200 flex items-center h-[30px] pr-2'>
+                                <div className="text-center font-bold min-w-[35px] w-[35px] border-r border-gray-400">#</div>
+                                <div className="text-[14px] px-2 font-semibold text-center min-w-[100px] w-[100px] border-r border-gray-400">Date</div>
+                                <div className="text-[14px] px-2 font-semibold text-center min-w-[120px] md:w-1/4 w-3/8 border-r border-gray-400">Name</div>
+                                <div className="text-[14px] px-2 font-semibold text-center min-w-[55px] w-[55px] border-r border-gray-400">Grade</div>
+                                <div className="text-[14px] px-2 font-semibold text-center min-w-[51px] w-[51px] border-r border-gray-400">Style</div>
+                                <div className="text-[14px] px-2 font-semibold text-center min-w-[45px] md:w-1/6 w-1/4 border-r border-gray-400">Crag</div>
+                                <div className="text-[14px] px-2 font-semibold text-center min-w-[45px] w-1/6 border-r border-gray-400 hidden md:block">City</div>
+                                <div className="text-[14px] px-2 font-semibold text-center min-w-[45px] w-1/6 border-r border-gray-400 hidden md:block">Country</div>
+                                <div className="text-[14px] px-2 font-semibold text-center min-w-[45px] w-1/6 lg:border-r border-gray-400 hidden lg:block">Belayer</div>
+                                <div className="text-[14px] px-2 font-semibold text-center min-w-[45px] w-1/5 hidden lg:block">Comment</div>
+                                <div className='text-[14px] px-2 min-w-[20px] w-[20px] block lg:hidden'>...</div>
+                            </div>
+                        )}
 
                         {routes.map((route, index) => (
                             <RouteCard
