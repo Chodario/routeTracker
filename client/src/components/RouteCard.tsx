@@ -69,20 +69,32 @@ function RouteCard({ route, onDelete, onEdit, viewMode, index }: RouteCardProps)
         return (
             <>
                 <div 
-                    className='bg-white text-gray-800 hover:bg-blue-200 transition-colors cursor-pointer w-full border-b border-gray-200 flex items-center h-[30px] pr-2'
+                    className='bg-white text-gray-800 hover:bg-blue-200 transition-colors duration-200 cursor-pointer w-full border-b border-gray-200 flex items-center h-[30px] pr-2'
                     onClick={() => setShowInfoModal(true)}
                 >
-                    <div className='text-center font-semibold text-sm min-w-[35px] w-[35px] border-r border-gray-400'>{index}</div>
-                    <div className='text-[14px] px-2 border-r border-gray-400 min-w-[100px] w-[100px]'>{formatDate(route.route_date)}</div>
-                    <div className='text-[15px] px-2 border-r border-gray-400 truncate min-w-[120px] md:w-1/4 w-3/8'>{route.name}</div>
-                    <div className='text-[15px] px-2 text-center font-semibold border-r border-gray-400 min-w-[55px] w-[55px]'>{route.grade}</div>
-                    <div className='text-[15px] px-2 text-center border-r border-gray-400 min-w-[51px] w-[51px]'>{styleAbreviation[route.style]}</div>
-                    <div className='text-[15px] px-2 border-r border-gray-400 truncate min-w-[45px] md:w-1/6 w-1/4'>{route.crag}</div>
-                    <div className='text-[15px] px-2 md:border-r border-gray-400 truncate min-w-[45px] w-1/6 hidden md:block'>{route.crag}</div>
-                    <div className='text-[15px] px-2 border-r border-gray-400 truncate min-w-[45px] w-1/6 hidden md:block'>{route.crag}</div>
-                    <div className='text-[15px] px-2 lg:border-r border-gray-400 truncate min-w-[45px] w-1/6 hidden lg:block'>{route.belayer}</div>
-                    <div className='text-[14px] px-2 min-w-[45px] w-1/5 hidden lg:block truncate'>{route.comment}</div>
-                    <div className='text-[14px] px-2 min-w-[20px] w-[20px] block lg:hidden'>...</div>
+                    <div className='text-center flex justify-center items-center font-semibold h-full text-sm min-w-[35px] w-[35px] border-r border-gray-200'>{index}</div>
+                    <div className='text-[14px] px-2 flex items-center border-r h-full border-gray-200 min-w-[100px] w-[100px]'>{formatDate(route.route_date)}</div>
+                    <div className='text-[15px] px-2 flex items-center border-r h-full border-gray-200 min-w-[120px] md:w-1/4 w-3/8'>
+                        <div className='truncate'>{route.name}</div>
+                    </div>
+                    <div className='text-[15px] px-2 flex items-center justify-center h-full font-semibold border-r border-gray-200 min-w-[55px] w-[55px]'>{route.grade}</div>
+                    <div className='text-[15px] px-2 flex items-center justify-center h-full border-r border-gray-200 min-w-[51px] w-[51px]'>{styleAbreviation[route.style]}</div>
+                    <div className='text-[14px] px-2 flex items-center border-r h-full border-gray-200 min-w-[45px] md:w-1/6 w-1/4'>
+                        <div className='truncate'>{route.crag}</div>
+                    </div>
+                    <div className='text-[14px] px-2 items-center md:border-r h-full border-gray-200 min-w-[45px] w-1/6 hidden md:flex'>
+                        <div className='truncate'>{route.crag}</div>
+                    </div>
+                    <div className='text-[14px] px-2 border-r h-full items-center border-gray-200 min-w-[45px] w-1/6 hidden md:flex'>
+                        <div className='truncate'>{route.crag}</div>
+                    </div>
+                    <div className='text-[14px] px-2 lg:border-r h-full items-center border-gray-200 min-w-[45px] w-1/6 hidden lg:flex'>
+                        <div className='truncate'>{route.belayer}</div>
+                    </div>
+                    <div className='text-[14px] px-2 min-w-[45px] h-full items-center w-1/5 hidden lg:flex'>
+                        <div className='truncate'>{route.comment}</div>
+                    </div>
+                    <div className='text-[14px] px-2 min-w-[20px] h-full w-[20px] block lg:hidden'>...</div>
                 </div>
                 <RouteInfoModal 
                     isOpen={showInfoModal}
@@ -98,14 +110,11 @@ function RouteCard({ route, onDelete, onEdit, viewMode, index }: RouteCardProps)
             <>
                 <div 
                     className={`
-                        bg-white rounded-xl shadow-sm 
-                        hover:shadow-xl 
-                        transition-all duration-300 ease-in-out
-                        overflow-hidden border border-gray-200
-                        cursor-pointer hover:border-blue-300
-                        hover:scale-[1.02]
-                        hover:-translate-y-1
-                        flex flex-col
+                        bg-white rounded-xl shadow-[0_0px_8px_rgba(0,0,0,0.08)]
+                        hover:shadow-[0_0px_8px_6px_rgba(0,0,0,0.08)]
+                        transition-shadow duration-200 ease-in-out
+                        overflow-hidden border border-gray-300
+                        cursor-pointer flex flex-col
                     `}
                     onClick={() => setShowInfoModal(true)}
                 >

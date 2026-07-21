@@ -57,7 +57,7 @@ function Layout() {
                 isLoggingOut={isLoggingOut}
                 collapsed={collapsed}
             />
-            <main className="flex-1 min-w-0">
+            <main className="flex-1 min-w-0 md:ml-[150px]">
                 <Outlet />
             </main>
         </div>

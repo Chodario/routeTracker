@@ -228,7 +228,7 @@ function AddRouteModal({ isOpen, onClose, onSubmit, isLoading }: AddRouteModalPr
                             <button
                                 type="submit"
                                 disabled={isLoading}
-                                className="px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 active:bg-blue-800 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                                className="px-4 py-2 font-medium text-white bg-blue-500 rounded-lg hover:bg-blue-600 active:bg-blue-700 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
                             >
                                 {isLoading ? 'Saving' : 'Save Route'}
                             </button>

@@ -109,7 +109,7 @@ function RouteInfoModal({ isOpen, route, onClose, onEdit, onDelete }: RouteInfoM
             onClick={handleBackdropClick}
         >
             <div 
-                className="bg-white rounded-xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto"
+                className="md:ml-[150px] md:mb-0 mb-[70px] bg-white rounded-xl shadow-2xl md:max-w-2xl max-w-[80vw] w-full max-h-[80vh] overflow-y-auto"
                 onClick={(e) => e.stopPropagation()}
             >
                 <div className="sticky top-0 z-10 flex items-center justify-between px-6 py-4 bg-white border-b border-gray-200 rounded-t-xl">
@@ -123,7 +123,7 @@ function RouteInfoModal({ isOpen, route, onClose, onEdit, onDelete }: RouteInfoM
                     </div>
                     <button
                         onClick={onClose}
-                        className="p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors flex-shrink-0"
+                        className="p-1.5 text-gray-400 cursor-pointer hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors flex-shrink-0"
                     >
                         <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -212,7 +212,7 @@ function RouteInfoModal({ isOpen, route, onClose, onEdit, onDelete }: RouteInfoM
                 <div className="sticky bottom-0 flex items-center justify-end gap-3 px-6 py-4 bg-white border-t border-gray-200 rounded-b-xl">
                     <button
                         onClick={onClose}
-                        className="px-4 py-2 cursor-pointer text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 active:bg-gray-300 transition-colors"
+                        className="px-4 py-2 cursor-pointer font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 active:bg-gray-300 transition-colors"
                     >
                         Close
                     </button>
@@ -222,7 +222,7 @@ function RouteInfoModal({ isOpen, route, onClose, onEdit, onDelete }: RouteInfoM
                                 onClose();
                                 onEdit(route.id);
                             }}
-                            className="px-4 py-2 cursor-pointer text-white bg-blue-600 rounded-lg hover:bg-blue-700 active:bg-blue-800 transition-colors"
+                            className="px-4 py-2 cursor-pointer font-semibold text-white bg-blue-500 rounded-lg hover:bg-blue-600 active:bg-blue-700 transition-colors"
                         >
                             Edit Route
                         </button>
@@ -235,7 +235,7 @@ function RouteInfoModal({ isOpen, route, onClose, onEdit, onDelete }: RouteInfoM
                                     onDelete(route.id);
                                 }
                             }}
-                            className="px-4 py-2 cursor-pointer text-white bg-red-500 rounded-lg hover:bg-red-600 active:bg-red-700 transition-colors"
+                            className="px-4 py-2 cursor-pointer font-semibold text-white bg-red-500 rounded-lg hover:bg-red-600 active:bg-red-700 transition-colors"
                         >
                             Delete Route
                         </button>

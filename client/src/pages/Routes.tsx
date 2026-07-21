@@ -3,6 +3,7 @@ import RouteCard from "../components/RouteCard";
 import { useState, useEffect } from "react";
 import AddRouteModal from '../components/AddRouteModal';
 import { createRoute, getUserRoutes, deleteRoute } from '../services/routeApi';
+import ListSkeleton from "../components/skeletons/ListSkeleton";
 
 interface Route {
     id: number;
@@ -32,7 +33,7 @@ function MyRoutes() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
     const [viewMode, setViewMode] = useState<ViewMode>('list');
-
+    const [isTogglingView, setIsTogglingView] = useState(false);
 
     const fetchRoutes = async () => {
         setLoading(true);
@@ -96,21 +97,33 @@ function MyRoutes() {
         }
     };
 
+    const handleViewToggle = (mode: ViewMode) => {
+
+        if (mode === viewMode) return;
+        
+        setIsTogglingView(true);
+        setViewMode(mode);
+        
+        setTimeout(() => {
+            setIsTogglingView(false);
+        }, 100);
+    };
+
     const handleEditRoute = (id: number) => {
         // TODO: Open edit modal
         console.log('Edit route:', id);
     };
 
     return (
-        <div className="w-full h-full bg-gray-50">
+        <div className="w-full h-full bg-gray-50 mt-[50px]">
             <RoutesTopBar onAddRoute={handleAddRoute} routeCount={routes.length} />
             <div className="py-4 px-2 bg-gray-100 flex flex-col items-center">
                 <div className="flex items-center justify-between w-19/20 mb-4">
                     <div className="text-sm text-gray-500">Showing routes</div>
                     <div className="flex items-center gap-1 p-1 bg-gray-100 rounded-lg">
                         <button
-                            onClick={() => setViewMode('list')}
-                            className={`p-2 rounded transition-colors ${
+                            onClick={() => handleViewToggle('list')}
+                            className={`p-2 rounded cursor-pointer transition-colors ${
                                 viewMode === 'list' 
                                     ? 'bg-white text-gray-900 shadow-sm' 
                                     : 'text-gray-500 hover:text-gray-700'
@@ -122,8 +135,8 @@ function MyRoutes() {
                             </svg>
                         </button>
                         <button
-                            onClick={() => setViewMode('grid')}
-                            className={`p-2 rounded transition-colors ${
+                            onClick={() => handleViewToggle('grid')}
+                            className={`p-2 rounded cursor-pointer transition-colors ${
                                 viewMode === 'grid' 
                                     ? 'bg-white text-gray-900 shadow-sm' 
                                     : 'text-gray-500 hover:text-gray-700'
@@ -136,16 +149,10 @@ function MyRoutes() {
                         </button>
                     </div>
                 </div>
-                {loading ? (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                        {[1, 2, 3, 4, 5, 6].map((i) => (
-                            <div key={i} className="bg-white rounded-lg shadow p-4 animate-pulse">
-                                <div className="h-4 bg-gray-200 rounded w-3/4 mb-2"></div>
-                                <div className="h-3 bg-gray-200 rounded w-1/2 mb-4"></div>
-                                <div className="h-20 bg-gray-200 rounded"></div>
-                            </div>
-                        ))}
-                    </div>
+                {isTogglingView ? (
+                    <ListSkeleton count={10} />
+                ) : loading ? (
+                    <ListSkeleton count={10} />
                 ) : error ? (
                     <div className="bg-red-50 border border-red-200 rounded-lg p-6 text-center">
                         <p className="text-red-600">{error}</p>
@@ -172,18 +179,20 @@ function MyRoutes() {
                     <div className={viewMode === 'list' ? 'flex flex-col justify-center w-19/20' : 'grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4'}>
                         
                         {viewMode === 'list' && (
-                            <div className='bg-white text-gray-800 w-full border-b border-gray-200 flex items-center h-[30px] pr-2'>
-                                <div className="text-center font-bold min-w-[35px] w-[35px] border-r border-gray-400">#</div>
-                                <div className="text-[14px] px-2 font-semibold text-center min-w-[100px] w-[100px] border-r border-gray-400">Date</div>
-                                <div className="text-[14px] px-2 font-semibold text-center min-w-[120px] md:w-1/4 w-3/8 border-r border-gray-400">Name</div>
-                                <div className="text-[14px] px-2 font-semibold text-center min-w-[55px] w-[55px] border-r border-gray-400">Grade</div>
-                                <div className="text-[14px] px-2 font-semibold text-center min-w-[51px] w-[51px] border-r border-gray-400">Style</div>
-                                <div className="text-[14px] px-2 font-semibold text-center min-w-[45px] md:w-1/6 w-1/4 border-r border-gray-400">Crag</div>
-                                <div className="text-[14px] px-2 font-semibold text-center min-w-[45px] w-1/6 border-r border-gray-400 hidden md:block">City</div>
-                                <div className="text-[14px] px-2 font-semibold text-center min-w-[45px] w-1/6 border-r border-gray-400 hidden md:block">Country</div>
-                                <div className="text-[14px] px-2 font-semibold text-center min-w-[45px] w-1/6 lg:border-r border-gray-400 hidden lg:block">Belayer</div>
-                                <div className="text-[14px] px-2 font-semibold text-center min-w-[45px] w-1/5 hidden lg:block">Comment</div>
-                                <div className='text-[14px] px-2 min-w-[20px] w-[20px] block lg:hidden'>...</div>
+                            <div className='bg-blue-100 text-gray-800 w-full border-b border-gray-200 flex items-center h-[30px] pr-2'>
+                                <div className="text-center h-full font-bold flex items-center justify-center min-w-[35px] w-[35px] border-r border-gray-300">#</div>
+                                <div className="text-[14px] h-full px-2 font-semibold flex items-center justify-center min-w-[100px] w-[100px] border-r border-gray-300">Date</div>
+                                <div className="text-[14px] h-full px-2 font-semibold flex items-center justify-center min-w-[120px] md:w-1/4 w-3/8 border-r border-gray-300">Name</div>
+                                <div className="text-[14px] h-full px-2 font-semibold flex items-center justify-center min-w-[55px] w-[55px] border-r border-gray-300">Grade</div>
+                                <div className="text-[14px] h-full px-2 font-semibold flex items-center justify-center min-w-[51px] w-[51px] border-r border-gray-300">Style</div>
+                                <div className="text-[14px] h-full px-2 font-semibold flex items-center justify-center min-w-[45px] md:w-1/6 w-1/4 border-r border-gray-300">Crag</div>
+                                <div className="text-[14px] h-full px-2 font-semibold flex items-center justify-center min-w-[45px] w-1/6 border-r border-gray-300 hidden md:flex">City</div>
+                                <div className="text-[14px] h-full px-2 font-semibold flex items-center justify-center min-w-[45px] w-1/6 border-r border-gray-300 hidden md:flex">
+                                    <div className="truncate">Country</div>
+                                </div>
+                                <div className="text-[14px] h-full px-2 font-semibold flex items-center justify-center min-w-[45px] w-1/6 lg:border-r border-gray-300 hidden lg:flex">Belayer</div>
+                                <div className="text-[14px] h-full px-2 font-semibold flex items-center justify-center min-w-[45px] w-1/5 hidden lg:flex">Comment</div>
+                                <div className='text-[14px] h-full px-2 min-w-[20px] w-[20px] block lg:hidden'>...</div>
                             </div>
                         )}
 
