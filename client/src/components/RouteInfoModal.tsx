@@ -117,7 +117,7 @@ function RouteInfoModal({ isOpen, route, onClose, onEdit, onDelete }: RouteInfoM
                         <h2 className="text-2xl font-bold text-gray-800 truncate">
                             {route.name}
                         </h2>
-                        <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${getTypeColor(route.route_type)}`}>
+                        <span className={`px-2.5 py-1 pb-1.5 mt-[4px] rounded-full text-xs font-medium ${getTypeColor(route.route_type)}`}>
                             {getTypeLabel(route.route_type)}
                         </span>
                     </div>
@@ -133,20 +133,20 @@ function RouteInfoModal({ isOpen, route, onClose, onEdit, onDelete }: RouteInfoM
 
                 <div className="p-6 space-y-6">
                     <div className="flex flex-wrap items-center gap-3">
-                        <div className="h-[60px] px-4 py-2 flex flex-col items-center justify-center bg-white rounded-lg">
-                            <span className="text-sm text-gray-500">Grade</span>
-                            <p className="text-[22px] mt-1 font-bold text-gray-800">{route.grade}</p>
+                        <div className="h-[60px] px-4 flex flex-col items-center justify-center bg-white rounded-lg">
+                            <span className="text-sm text-gray-500 h-[20px]">Grade</span>
+                            <p className="flex items-center justify-center text-[22px] max-h-[32px] mt-1 font-bold text-gray-800">{route.grade}</p>
                         </div>
-                        <div className="h-[60px] px-4 py-2 flex flex-col items-center justify-center bg-white rounded-lg">
-                            <span className="text-sm text-gray-500">Style</span>
-                            <p className={`text-[18px] px-2 py-0.5 mt-1 rounded-full font-semibold ${getStyleColor(route.style)}`}>
+                        <div className="h-[60px] px-4 flex flex-col items-center justify-center bg-white rounded-lg">
+                            <span className="text-sm text-gray-500 h-[20px]">Style</span>
+                            <p className={`text-[18px] h-[32px] px-3 py-0.5 mt-1 rounded-full font-semibold ${getStyleColor(route.style)}`}>
                                 {getStyleLabel(route.style)}
                             </p>
                         </div>
                         {route.height && (
-                            <div className="h-[60px] px-4 py-2 flex flex-col items-center justify-center bg-white rounded-lg">
-                                <span className="text-sm text-gray-500">Height</span>
-                                <p className="text-xl mt-1 font-semibold text-gray-800">{route.height}m</p>
+                            <div className="h-[60px] px-4 flex flex-col items-center justify-center bg-white rounded-lg">
+                                <span className="text-sm text-gray-500 h-[20px]">Height</span>
+                                <p className="text-xl h-[32px] mt-1 font-semibold text-gray-800">{route.height}m</p>
                             </div>
                         )}
                     </div>

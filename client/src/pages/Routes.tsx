@@ -148,7 +148,7 @@ function MyRoutes() {
         setTimeout(() => {
             setIsTogglingView(false);
         }, 100);
-    }, []);
+    }, [viewMode]);
 
     const handleSearch = useCallback((query: string) => {
         setSearchQuery(query);
@@ -258,7 +258,7 @@ function MyRoutes() {
 
     const handleFilterChange = useCallback((newFilters: any) => {
         setFilters(newFilters);
-    }, []);
+    }, [defaultFilters]);
 
     const handleClearFilters = useCallback(() => {
         setFilters(defaultFilters);
