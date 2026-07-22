@@ -105,7 +105,7 @@ function RouteInfoModal({ isOpen, route, onClose, onEdit, onDelete }: RouteInfoM
 
     return (
         <div 
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
+            className='fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm'
             onClick={handleBackdropClick}
         >
             <div 
@@ -218,10 +218,7 @@ function RouteInfoModal({ isOpen, route, onClose, onEdit, onDelete }: RouteInfoM
                     </button>
                     {onEdit && (
                         <button
-                            onClick={() => {
-                                onClose();
-                                onEdit(route.id);
-                            }}
+                            onClick={() => onEdit(route.id)}
                             className="px-4 py-2 cursor-pointer font-semibold text-white bg-blue-500 rounded-lg hover:bg-blue-600 active:bg-blue-700 transition-colors"
                         >
                             Edit Route

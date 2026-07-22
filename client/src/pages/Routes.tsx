@@ -4,6 +4,8 @@ import { useState, useEffect } from "react";
 import AddRouteModal from '../components/AddRouteModal';
 import { createRoute, getUserRoutes, deleteRoute } from '../services/routeApi';
 import ListSkeleton from "../components/skeletons/ListSkeleton";
+import { updateRoute } from '../services/routeApi';
+
 
 interface Route {
     id: number;
@@ -85,6 +87,19 @@ function MyRoutes() {
         }
     };
 
+    const handleEditRoute = async (id: number, data: any) => {
+        try {
+            const result = await updateRoute(id, data);
+            setRoutes(prev => prev.map(route => 
+                route.id === id ? { ...route, ...result.route } : route
+            ));
+            return result;
+        } catch (error) {
+            console.error('Failed to update route:', error);
+            throw error;
+        }
+    };
+
     const handleDeleteRoute = async (id: number) => {
         if (!confirm('Are you sure you want to delete this route?')) return;
         
@@ -108,11 +123,7 @@ function MyRoutes() {
             setIsTogglingView(false);
         }, 100);
     };
-
-    const handleEditRoute = (id: number) => {
-        // TODO: Open edit modal
-        console.log('Edit route:', id);
-    };
+    
 
     return (
         <div className="w-full h-full bg-gray-50 mt-[50px]">

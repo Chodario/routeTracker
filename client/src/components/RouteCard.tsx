@@ -1,5 +1,7 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import RouteInfoModal from './RouteInfoModal';
+import EditRouteModal from './EditRouteModal';
+
 
 interface Route {
     id: number;
@@ -22,7 +24,7 @@ interface Route {
 interface RouteCardProps {
     route: Route;
     onDelete: (id: number) => void;
-    onEdit: (id: number) => void;
+    onEdit: (id: number, data: any) => Promise<{ route: Route }>;
     viewMode: 'list' | 'grid';
     index?: number;
 }
@@ -30,6 +32,13 @@ interface RouteCardProps {
 function RouteCard({ route, onDelete, onEdit, viewMode, index }: RouteCardProps) {
     
     const [showInfoModal, setShowInfoModal] = useState(false);
+    const [showEditModal, setShowEditModal] = useState(false);
+    const [isEditing, setIsEditing] = useState(false);
+    const [currentRoute, setCurrentRoute] = useState(route);
+
+    useEffect(() => {
+        setCurrentRoute(route);
+    }, [route]);
 
     const getTypeColor = (type: string) => {
         const colors: Record<string, string> = {
@@ -65,6 +74,38 @@ function RouteCard({ route, onDelete, onEdit, viewMode, index }: RouteCardProps)
         });
     };
 
+    const handleEditClick = (e: React.MouseEvent) => {
+
+        e.stopPropagation();
+        setShowEditModal(true);
+    };
+
+    const handleSaveEdit = async (id: number, data: any) => {
+
+        setIsEditing(true);
+        try {
+
+            const result = await onEdit(id, data);
+            setCurrentRoute(prev => ({ ...prev, ...result.route }));
+            setShowEditModal(false);
+
+        } catch (error) {
+
+            console.error('Failed to update route:', error);
+            alert('Failed to update route. Please try again.');
+        } finally {
+            setIsEditing(false);
+        }
+    };
+
+    const handleInfoModalClose = () => {
+
+        setShowInfoModal(false);
+        if (showEditModal) {
+            setShowEditModal(false);
+        }
+    };
+
     if (viewMode === 'list') {
         return (
             <>
@@ -96,12 +137,19 @@ function RouteCard({ route, onDelete, onEdit, viewMode, index }: RouteCardProps)
                     </div>
                     <div className='text-[14px] px-2 min-w-[20px] h-full w-[20px] block lg:hidden'>...</div>
                 </div>
-                <RouteInfoModal 
+                <RouteInfoModal
                     isOpen={showInfoModal}
-                    route={route}
+                    route={currentRoute}
                     onClose={() => setShowInfoModal(false)}
-                    onEdit={onEdit}
+                    onEdit={() => setShowEditModal(true)}
                     onDelete={onDelete}
+                />
+                <EditRouteModal
+                    isOpen={showEditModal}
+                    route={route}
+                    onClose={() => setShowEditModal(false)}
+                    onSave={handleSaveEdit}
+                    isLoading={isEditing}
                 />
             </>
         )      
@@ -125,7 +173,7 @@ function RouteCard({ route, onDelete, onEdit, viewMode, index }: RouteCardProps)
                                     {route.name}
                                 </h3>
                             </div>
-                            <span className="flex-shrink-0 ml-2 px-3 py-1 bg-blue-50 text-blue-700 rounded-lg text-sm font-bold">
+                            <span className="flex-shrink-0 ml-2 px-3 py-1 bg-gray-100 text-gray-700 rounded-lg text-sm font-bold">
                                 {route.grade}
                             </span>
                         </div>
@@ -189,7 +237,7 @@ function RouteCard({ route, onDelete, onEdit, viewMode, index }: RouteCardProps)
 
                     <div className="px-5 py-3 bg-gray-50 border-t border-gray-100 flex items-center justify-end gap-2">
                         <button
-                            onClick={(e) => { e.stopPropagation(); onEdit(route.id); }}
+                            onClick={handleEditClick}
                             className="px-3 py-1.5 text-sm text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg transition-colors"
                         >
                             Edit
@@ -205,10 +253,17 @@ function RouteCard({ route, onDelete, onEdit, viewMode, index }: RouteCardProps)
 
                 <RouteInfoModal
                     isOpen={showInfoModal}
-                    route={route}
+                    route={currentRoute}
                     onClose={() => setShowInfoModal(false)}
-                    onEdit={onEdit}
+                    onEdit={() => setShowEditModal(true)}
                     onDelete={onDelete}
+                />
+                <EditRouteModal
+                    isOpen={showEditModal}
+                    route={route}
+                    onClose={() => setShowEditModal(false)}
+                    onSave={handleSaveEdit}
+                    isLoading={isEditing}
                 />
             </>
         );
