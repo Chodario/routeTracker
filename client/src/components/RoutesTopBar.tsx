@@ -7,7 +7,7 @@ interface RoutesTopBarProps {
     searchQuery?: string;
 }
 
-function RoutesTopBar({ onAddRoute, routeCount = 0, onSearch }: RoutesTopBarProps ) {
+function RoutesTopBar({ onAddRoute, routeCount, onSearch }: RoutesTopBarProps ) {
 
     const [localQuery, setLocalQuery] = useState('');
     const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);

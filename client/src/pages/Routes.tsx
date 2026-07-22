@@ -1,10 +1,14 @@
 import RoutesTopBar from "../components/RoutesTopBar";
 import RouteCard from "../components/RouteCard";
-import { useState, useEffect, useMemo, useDeferredValue } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import AddRouteModal from '../components/AddRouteModal';
 import { createRoute, getUserRoutes, deleteRoute } from '../services/routeApi';
 import ListSkeleton from "../components/skeletons/ListSkeleton";
 import { updateRoute } from '../services/routeApi';
+import SortDropdown from '../components/SortDropdown';
+import type { SortOption } from "../components/SortDropdown";
+import { getGradeIndex } from '../utils/gradeUtils';
+import FilterPanel from '../components/FilterPanel';
 
 
 interface Route {
@@ -27,6 +31,17 @@ interface Route {
 
 type ViewMode = 'list' | 'grid';
 
+const defaultFilters = {
+    dateFrom: null as string | null,
+    dateTo: null as string | null,
+    sportGradeMin: null as string | null,
+    sportGradeMax: null as string | null,
+    boulderGradeMin: null as string | null,
+    boulderGradeMax: null as string | null,
+    styles: [] as string[],
+    routeTypes: [] as string[],
+};
+
 function MyRoutes() {
 
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -37,6 +52,10 @@ function MyRoutes() {
     const [viewMode, setViewMode] = useState<ViewMode>('list');
     const [isTogglingView, setIsTogglingView] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
+    const [sortBy, setSortBy] = useState<SortOption>('date_desc');
+    const [filters, setFilters] = useState(defaultFilters);
+    const [showFilters, setShowFilters] = useState(false);
+
 
     const fetchRoutes = async () => {
         setLoading(true);
@@ -56,15 +75,15 @@ function MyRoutes() {
         fetchRoutes();
     }, []);
 
-    const handleAddRoute = () => {
+    const handleAddRoute = useCallback(() => {
         setIsModalOpen(true);
-    };
+    }, []);
 
     const handleCloseModal = () => {
         setIsModalOpen(false);
     };
 
-    const handleSubmitRoute = async (data: any) => {
+    const handleSubmitRoute = useCallback(async (data: any) => {
 
         setIsLoading(true);
 
@@ -86,9 +105,9 @@ function MyRoutes() {
 
             setIsLoading(false);
         }
-    };
+    }, []);
 
-    const handleEditRoute = async (id: number, data: any) => {
+    const handleEditRoute = useCallback(async (id: number, data: any) => {
 
         try {
 
@@ -102,24 +121,24 @@ function MyRoutes() {
             console.error('Failed to update route:', error);
             throw error;
         }
-    };
+    }, []);
 
-    const handleDeleteRoute = async (id: number) => {
+    const handleDeleteRoute = useCallback(async (id: number) => {
 
         if (!confirm('Are you sure you want to delete this route?')) return;
         
         try {
 
             await deleteRoute(id);
-            setRoutes(routes.filter(route => route.id !== id));
+            setRoutes(prev => prev.filter(route => route.id !== id));
 
         } catch (error) {
             console.error('Failed to delete route:', error);
             alert('Failed to delete route');
         }
-    };
+    }, []);
 
-    const handleViewToggle = (mode: ViewMode) => {
+    const handleViewToggle = useCallback((mode: ViewMode) => {
 
         if (mode === viewMode) return;
         
@@ -129,11 +148,17 @@ function MyRoutes() {
         setTimeout(() => {
             setIsTogglingView(false);
         }, 100);
-    };
+    }, []);
 
-    const handleSearch = (query: string) => {
+    const handleSearch = useCallback((query: string) => {
         setSearchQuery(query);
-    }
+    }, []);
+
+    const availableRouteTypes = useMemo(() => {
+        const types = new Set(routes.map(r => r.route_type));
+        return Array.from(types);
+    }, [routes]);
+
 
     const filteredAndSortedRoutes = useMemo(() => {
 
@@ -150,21 +175,127 @@ function MyRoutes() {
                 (route.belayer && route.belayer.toLowerCase().includes(query))
             )
         }
-        return result;
-    }, [routes, searchQuery])
 
+
+        if (filters.routeTypes.length > 0) {
+            result = result.filter(r => filters.routeTypes.includes(r.route_type));
+        }
+
+        if (filters.styles.length > 0) {
+            result = result.filter(r => filters.styles.includes(r.style));
+        }
+
+        if (filters.dateFrom) {
+            result = result.filter(r => r.route_date && r.route_date >= filters.dateFrom);
+        }
+        if (filters.dateTo) {
+            result = result.filter(r => r.route_date && r.route_date <= filters.dateTo);
+        }
+
+        if (filters.sportGradeMin || filters.sportGradeMax) {
+            result = result.filter(r => {
+                if (r.route_type === 'boulder') return true;
+                const gradeIndex = getGradeIndex(r.grade, 'sport');
+                const minIndex = filters.sportGradeMin ? getGradeIndex(filters.sportGradeMin, 'sport') : -Infinity;
+                const maxIndex = filters.sportGradeMax ? getGradeIndex(filters.sportGradeMax, 'sport') : Infinity;
+                return gradeIndex >= minIndex && gradeIndex <= maxIndex;
+            });
+        }
+
+        if (filters.boulderGradeMin || filters.boulderGradeMax) {
+            result = result.filter(r => {
+                if (r.route_type !== 'boulder') return true;
+                const gradeIndex = getGradeIndex(r.grade, 'boulder');
+                const minIndex = filters.boulderGradeMin ? getGradeIndex(filters.boulderGradeMin, 'boulder') : -Infinity;
+                const maxIndex = filters.boulderGradeMax ? getGradeIndex(filters.boulderGradeMax, 'boulder') : Infinity;
+                return gradeIndex >= minIndex && gradeIndex <= maxIndex;
+            });
+        }
+
+
+        result.sort((a, b) => {
+            switch (sortBy) {
+                case 'date_desc':
+                    return new Date(b.route_date || b.created_at).getTime() - 
+                           new Date(a.route_date || a.created_at).getTime();
+                case 'date_asc':
+                    return new Date(a.route_date || a.created_at).getTime() - 
+                           new Date(b.route_date || b.created_at).getTime();
+                case 'grade_desc':
+                    return getGradeIndex(b.grade, b.route_type as 'sport' | 'boulder' | 'trad' | 'toprope') - 
+                           getGradeIndex(a.grade, a.route_type as 'sport' | 'boulder' | 'trad' | 'toprope');
+                case 'grade_asc':
+                    return getGradeIndex(a.grade, a.route_type as 'sport' | 'boulder' | 'trad' | 'toprope') - 
+                           getGradeIndex(b.grade, b.route_type as 'sport' | 'boulder' | 'trad' | 'toprope');
+                case 'name_asc':
+                    return a.name.localeCompare(b.name);
+                case 'name_desc':
+                    return b.name.localeCompare(a.name);
+                default:
+                    return 0;
+            }
+        });
+
+        return result;
+    }, [routes, searchQuery, sortBy, filters])
+
+    const handleSortChange = useCallback((sort: SortOption) => {
+        setSortBy(sort);
+    }, []);
+
+    const activeFilterCount = useMemo(() => {
+        let count = 0;
+        if (filters.dateFrom) count++;
+        if (filters.dateTo) count++;
+        if (filters.sportGradeMin) count++;
+        if (filters.sportGradeMax) count++;
+        if (filters.boulderGradeMin) count++;
+        if (filters.boulderGradeMax) count++;
+        count += filters.styles.length;
+        count += filters.routeTypes.length;
+        return count;
+    }, [filters]);
+
+    const handleFilterChange = useCallback((newFilters: any) => {
+        setFilters(newFilters);
+    }, []);
+
+    const handleClearFilters = useCallback(() => {
+        setFilters(defaultFilters);
+    }, []);
 
     return (
         <div className="w-full h-full bg-gray-50 mt-[50px]">
             <RoutesTopBar 
                 onAddRoute={handleAddRoute}
-                routeCount={routes.length}
+                routeCount={filteredAndSortedRoutes.length}
                 onSearch={handleSearch}
-                searchQuery={searchQuery}
             />
             <div className="py-4 px-2 bg-gray-100 flex flex-col items-center">
                 <div className="flex items-center justify-between w-19/20 mb-4">
                     <div className="text-sm text-gray-500">Showing routes</div>
+                    <div className="flex items-center ml-auto mt-[1px]">    
+                        <button
+                            onClick={() => setShowFilters(!showFilters)}
+                            className="flex items-center mr-1 cursor-pointer gap-2 px-3 py-1.5 text-sm bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors relative"
+                        >
+                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                            </svg>
+                            <span>Filter</span>
+                            {activeFilterCount > 0 && (
+                                <span className="flex items-center justify-center w-5 h-5 text-xs font-medium text-white bg-blue-600 rounded-full -mr-1">
+                                    {activeFilterCount}
+                                </span>
+                            )}
+                        </button>
+                        <div className="ml-auto mr-5">
+                            <SortDropdown 
+                                sortBy={sortBy} 
+                                onSortChange={handleSortChange} 
+                            />
+                        </div>
+                    </div>
                     <div className="flex items-center gap-1 p-1 bg-gray-100 rounded-lg">
                         <button
                             onClick={() => handleViewToggle('list')}
@@ -254,6 +385,14 @@ function MyRoutes() {
                     </div>
                 )}
             </div>
+            <FilterPanel
+                isOpen={showFilters}
+                onClose={() => setShowFilters(false)}
+                filters={filters}
+                onFilterChange={handleFilterChange}
+                onClear={handleClearFilters}
+                availableRouteTypes={availableRouteTypes}
+            />
             <AddRouteModal 
                 isOpen={isModalOpen}
                 onClose={handleCloseModal}
