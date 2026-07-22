@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, memo } from 'react';
 import RouteInfoModal from './RouteInfoModal';
 import EditRouteModal from './EditRouteModal';
 
@@ -29,7 +29,7 @@ interface RouteCardProps {
     index?: number;
 }
 
-function RouteCard({ route, onDelete, onEdit, viewMode, index }: RouteCardProps) {
+const RouteCard = memo(function RouteCard({ route, onDelete, onEdit, viewMode, index }: RouteCardProps) {
     
     const [showInfoModal, setShowInfoModal] = useState(false);
     const [showEditModal, setShowEditModal] = useState(false);
@@ -268,6 +268,6 @@ function RouteCard({ route, onDelete, onEdit, viewMode, index }: RouteCardProps)
             </>
         );
     }
-}
+})
 
 export default RouteCard;

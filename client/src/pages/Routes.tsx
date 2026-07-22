@@ -1,6 +1,6 @@
 import RoutesTopBar from "../components/RoutesTopBar";
 import RouteCard from "../components/RouteCard";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo, useDeferredValue } from "react";
 import AddRouteModal from '../components/AddRouteModal';
 import { createRoute, getUserRoutes, deleteRoute } from '../services/routeApi';
 import ListSkeleton from "../components/skeletons/ListSkeleton";
@@ -36,6 +36,7 @@ function MyRoutes() {
     const [error, setError] = useState('');
     const [viewMode, setViewMode] = useState<ViewMode>('list');
     const [isTogglingView, setIsTogglingView] = useState(false);
+    const [searchQuery, setSearchQuery] = useState('');
 
     const fetchRoutes = async () => {
         setLoading(true);
@@ -88,12 +89,15 @@ function MyRoutes() {
     };
 
     const handleEditRoute = async (id: number, data: any) => {
+
         try {
+
             const result = await updateRoute(id, data);
             setRoutes(prev => prev.map(route => 
                 route.id === id ? { ...route, ...result.route } : route
             ));
             return result;
+
         } catch (error) {
             console.error('Failed to update route:', error);
             throw error;
@@ -101,11 +105,14 @@ function MyRoutes() {
     };
 
     const handleDeleteRoute = async (id: number) => {
+
         if (!confirm('Are you sure you want to delete this route?')) return;
         
         try {
+
             await deleteRoute(id);
             setRoutes(routes.filter(route => route.id !== id));
+
         } catch (error) {
             console.error('Failed to delete route:', error);
             alert('Failed to delete route');
@@ -123,11 +130,38 @@ function MyRoutes() {
             setIsTogglingView(false);
         }, 100);
     };
-    
+
+    const handleSearch = (query: string) => {
+        setSearchQuery(query);
+    }
+
+    const filteredAndSortedRoutes = useMemo(() => {
+
+        let result = [...routes];
+
+        if (searchQuery.trim()) {
+            const query = searchQuery.toLowerCase().trim();
+            result = result.filter(route => 
+                route.name.toLowerCase().includes(query) ||
+                (route.crag && route.crag.toLowerCase().includes(query)) ||
+                (route.city && route.city.toLowerCase().includes(query)) ||
+                (route.country && route.country.toLowerCase().includes(query)) ||
+                (route.grade && route.grade.toLowerCase().includes(query)) ||
+                (route.belayer && route.belayer.toLowerCase().includes(query))
+            )
+        }
+        return result;
+    }, [routes, searchQuery])
+
 
     return (
         <div className="w-full h-full bg-gray-50 mt-[50px]">
-            <RoutesTopBar onAddRoute={handleAddRoute} routeCount={routes.length} />
+            <RoutesTopBar 
+                onAddRoute={handleAddRoute}
+                routeCount={routes.length}
+                onSearch={handleSearch}
+                searchQuery={searchQuery}
+            />
             <div className="py-4 px-2 bg-gray-100 flex flex-col items-center">
                 <div className="flex items-center justify-between w-19/20 mb-4">
                     <div className="text-sm text-gray-500">Showing routes</div>
@@ -207,7 +241,7 @@ function MyRoutes() {
                             </div>
                         )}
 
-                        {routes.map((route, index) => (
+                        {filteredAndSortedRoutes.map((route, index) => (
                             <RouteCard
                                 key={route.id}
                                 route={route}
