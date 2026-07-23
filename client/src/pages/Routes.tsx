@@ -9,6 +9,8 @@ import SortDropdown from '../components/SortDropdown';
 import type { SortOption } from "../components/SortDropdown";
 import { getGradeIndex } from '../utils/gradeUtils';
 import FilterPanel from '../components/FilterPanel';
+import ViewToggle from "../components/ViewToggle";
+import Pagination from "../components/Pagination";
 
 
 interface Route {
@@ -55,6 +57,9 @@ function MyRoutes() {
     const [sortBy, setSortBy] = useState<SortOption>('date_desc');
     const [filters, setFilters] = useState(defaultFilters);
     const [showFilters, setShowFilters] = useState(false);
+    const [currentPage, setCurrentPage] = useState(1);
+    const [itemsPerPage, setItemsPerPage] = useState(25);
+    const itemsPerPageOptions = [25, 50, 100];
 
 
     const fetchRoutes = async () => {
@@ -176,7 +181,6 @@ function MyRoutes() {
             )
         }
 
-
         if (filters.routeTypes.length > 0) {
             result = result.filter(r => filters.routeTypes.includes(r.route_type));
         }
@@ -211,7 +215,6 @@ function MyRoutes() {
                 return gradeIndex >= minIndex && gradeIndex <= maxIndex;
             });
         }
-
 
         result.sort((a, b) => {
             switch (sortBy) {
@@ -264,6 +267,30 @@ function MyRoutes() {
         setFilters(defaultFilters);
     }, []);
 
+    const paginatedRoutes = useMemo(() => {
+        const startIndex = (currentPage - 1) * itemsPerPage;
+        return filteredAndSortedRoutes.slice(startIndex, startIndex + itemsPerPage);
+    }, [filteredAndSortedRoutes, currentPage, itemsPerPage]);
+
+    const totalPages = Math.ceil(filteredAndSortedRoutes.length / itemsPerPage);
+
+    useEffect(() => {
+        setCurrentPage(1);
+    }, [searchQuery, filters, sortBy]);
+
+    useEffect(() => {
+        setCurrentPage(1);
+    }, [itemsPerPage]);
+
+    const handlePageChange = useCallback((page: number) => {
+        setCurrentPage(page);
+    }, []);
+
+    const handleItemsPerPageChange = useCallback((newItemsPerPage: number) => {
+        setItemsPerPage(newItemsPerPage);
+    }, []);
+
+
     return (
         <div className="w-full h-full bg-gray-50 mt-[50px]">
             <RoutesTopBar 
@@ -273,7 +300,7 @@ function MyRoutes() {
             />
             <div className="py-4 px-2 bg-gray-100 flex flex-col items-center">
                 <div className="flex items-center justify-between w-19/20 mb-4">
-                    <div className="text-sm text-gray-500">Showing routes</div>
+                    <div className="text-sm text-gray-500">Showing {paginatedRoutes.length} of {filteredAndSortedRoutes.length} routes</div>
                     <div className="flex items-center ml-auto mt-[1px]">    
                         <button
                             onClick={() => setShowFilters(!showFilters)}
@@ -296,34 +323,7 @@ function MyRoutes() {
                             />
                         </div>
                     </div>
-                    <div className="flex items-center gap-1 p-1 bg-gray-100 rounded-lg">
-                        <button
-                            onClick={() => handleViewToggle('list')}
-                            className={`p-2 rounded cursor-pointer transition-colors ${
-                                viewMode === 'list' 
-                                    ? 'bg-white text-gray-900 shadow-sm' 
-                                    : 'text-gray-500 hover:text-gray-700'
-                            }`}
-                            title="List view"
-                        >
-                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-                            </svg>
-                        </button>
-                        <button
-                            onClick={() => handleViewToggle('grid')}
-                            className={`p-2 rounded cursor-pointer transition-colors ${
-                                viewMode === 'grid' 
-                                    ? 'bg-white text-gray-900 shadow-sm' 
-                                    : 'text-gray-500 hover:text-gray-700'
-                            }`}
-                            title="Grid view"
-                        >
-                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
-                            </svg>
-                        </button>
-                    </div>
+                    <ViewToggle viewMode={viewMode} onToggle={handleViewToggle} />
                 </div>
                 {isTogglingView ? (
                     <ListSkeleton count={10} />
@@ -372,17 +372,28 @@ function MyRoutes() {
                             </div>
                         )}
 
-                        {filteredAndSortedRoutes.map((route, index) => (
+                        {paginatedRoutes.map((route, index) => (
                             <RouteCard
                                 key={route.id}
                                 route={route}
                                 onDelete={handleDeleteRoute}
                                 onEdit={handleEditRoute}
                                 viewMode={viewMode}
-                                index={index + 1}
+                                index={(currentPage - 1) * itemsPerPage + index + 1}
                             />
                         ))}
                     </div>
+                )}
+                {totalPages > 1 && (
+                    <Pagination
+                        currentPage={currentPage}
+                        totalPages={totalPages}
+                        itemsPerPage={itemsPerPage}
+                        itemsPerPageOptions={itemsPerPageOptions}
+                        onPageChange={handlePageChange}
+                        onItemsPerPageChange={handleItemsPerPageChange}
+                        totalItems={filteredAndSortedRoutes.length}
+                    />
                 )}
             </div>
             <FilterPanel
