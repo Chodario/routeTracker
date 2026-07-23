@@ -29,7 +29,13 @@ interface RouteCardProps {
     index?: number;
 }
 
-const RouteCard = memo(function RouteCard({ route, onDelete, onEdit, viewMode, index }: RouteCardProps) {
+const RouteCard = memo(function RouteCard({
+    route,
+    onDelete,
+    onEdit,
+    viewMode,
+    index
+}: RouteCardProps) {
     
     const [showInfoModal, setShowInfoModal] = useState(false);
     const [showEditModal, setShowEditModal] = useState(false);
@@ -167,9 +173,10 @@ const RouteCard = memo(function RouteCard({ route, onDelete, onEdit, viewMode, i
                     onClick={() => setShowInfoModal(true)}
                 >
                     <div className="p-5 flex-1">
-                        <div className="flex justify-between items-start mb-3">
+                        <div className="flex justify-between items-center mb-3">
+                            <div className='text-[18px] font-semibold mr-1 text-gray-800'>{index}.</div>
                             <div className="flex-1 min-w-0">
-                                <h3 className="text-lg font-semibold text-gray-900 truncate">
+                                <h3 className="text-lg font-semibold text-gray-800 truncate">
                                     {route.name}
                                 </h3>
                             </div>

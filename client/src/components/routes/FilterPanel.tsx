@@ -1,5 +1,5 @@
 import { useEffect, useRef, memo, useLayoutEffect } from 'react';
-import { sportGrades, boulderGrades } from '../utils/gradeUtils';
+import { sportGrades, boulderGrades } from '../../utils/gradeUtils';
 
 interface FilterPanelProps {
     isOpen: boolean;
