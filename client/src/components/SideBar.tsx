@@ -1,4 +1,14 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useState } from 'react';
+import { 
+    HomeIcon,
+    ClipboardDocumentIcon,
+    NumberedListIcon,
+    ChartBarSquareIcon,
+    UserGroupIcon,
+    UserIcon,
+    ArrowRightStartOnRectangleIcon,
+} from '@heroicons/react/24/outline'
 
 interface SideBarProps {
     user: any;
@@ -11,14 +21,15 @@ function SideBar({ user, onLogout, isLoggingOut }: SideBarProps) {
 
     const location = useLocation();
     const navigate = useNavigate();
+    const [selectedPage, setSelectedPage] = useState('Feed');
 
-    const classCollapsed = `
-        fixed bottom-0 left-0 right-0 z-10 flex items-center
-        w-full h-[70px] bg-white border-t border-black`
-
-    const classDefault = `
-        fixed left-0 top-0 bottom-0 flex flex-col border-r border-black w-[150px]
-        h-full bg-white p-2`
+    const navItems = [
+        { path: '/feed', label: 'Feed', icon: HomeIcon },
+        { path: '/routes', label: 'Routes', icon: ClipboardDocumentIcon },
+        { path: '/stats', label: 'Stats', icon: ChartBarSquareIcon },
+        { path: '/profile', label: 'Social', icon: UserGroupIcon },
+        { path: '/profile', label: 'Profile', icon: UserIcon },
+    ]
 
     return (
         <div className="
@@ -28,50 +39,44 @@ function SideBar({ user, onLogout, isLoggingOut }: SideBarProps) {
             md:left-0 md:top-0 md:bottom-0
             md:w-[150px] md:h-full md:flex-col md:shadow-md
         ">
-            <h2 className="text-md font-bold text-center text-gray-700">
-                        🧗 RouteTracker
+            <h2 className="pr-1 text-[18px] font-bold text-center text-gray-700 mb-4">
+                        🧗RouteTracker
             </h2>
+
+            {navItems.map(item => (
+                <div 
+                    className={`
+                        md:w-[124px] md:flex-row flex flex-col items-center justify-center
+                        md:justify-start mb-2 cursor-pointer rounded-md hover:bg-gray-100
+                        ${selectedPage === item.label ? 'bg-blue-100' : ''}
+                        px-2 py-1 transition-colors duration-200 ease active:bg-gray-200
+                    `}
+                    onClick={()=> {
+                        navigate(item.path)
+                        setSelectedPage(item.label)
+                    }}
+                >
+                    <div className='w-5 h-5 mr-2'><item.icon className='' /></div>
+                    <div className='w-10'>{item.label}</div>
+                </div>
+            ))}
             <div 
-                onClick={()=> navigate('/feed')}
-                className='md:flex flex-col'
+                className='
+                    md:w-[124px] md:flex-row flex flex-col items-center justify-center
+                    md:justify-start px-2 py-1 hover:bg-gray-100 active:bg-gray-200
+                    cursor-pointer transition-colors duration-200 ease rounded-md
+                '
+                onClick={onLogout}
             >
-                <div>Ic</div>
-                <div>Feed</div>
-            </div>
-            <div 
-                onClick={()=> navigate('/routes')}
-                className='md:flex flex-col'
-            >
-                <div>Ic</div>
-                <div>Routes</div>
-            </div>
-            <div 
-                onClick={()=> navigate('/stats')}
-                className='md:flex flex-col'
-            >
-                <div>Ic</div>
-                <div>Stats</div>
-            </div>
-            <div 
-                onClick={()=> navigate('/social')}
-                className='md:flex flex-col'
-            >
-                <div>Ic</div>
-                <div>Social</div>
-            </div>
-            <div 
-                onClick={()=> navigate('/profile')}
-                className='md:flex flex-col'
-            >
-                <div>Ic</div>
-                <div>Profile</div>
-            </div>
-            <button 
+                <div className='w-5 h-5 mr-2'><ArrowRightStartOnRectangleIcon className='' /></div>
+                <button 
                     onClick={onLogout}
                     disabled={isLoggingOut}
-            >
-                {isLoggingOut ? 'Logging out...' : 'Logout'}
-            </button>
+                    className='cursor-pointer'
+                >
+                    {isLoggingOut ? 'Logging out...' : 'Logout'}
+                </button>
+            </div>
         </div>
     )
 }

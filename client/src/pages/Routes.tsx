@@ -1,4 +1,4 @@
-import RoutesTopBar from "../components/RoutesTopBar";
+import RoutesTopBar from "../components/routes/RoutesTopBar";
 import RouteCard from "../components/routes/RouteCard";
 import { useState, useEffect, useMemo, useCallback } from "react";
 import AddRouteModal from '../components/AddRouteModal';
@@ -6,11 +6,11 @@ import { createRoute, getUserRoutes, deleteRoute } from '../services/routeApi';
 import ListSkeleton from "../components/skeletons/ListSkeleton";
 import GridSkeleton from "../components/skeletons/GridSkeleton";
 import { updateRoute } from '../services/routeApi';
-import SortDropdown from '../components/SortDropdown';
-import type { SortOption } from "../components/SortDropdown";
+import SortDropdown from '../components/routes/SortDropdown';
+import type { SortOption } from "../components/routes/SortDropdown";
 import { getGradeIndex } from '../utils/gradeUtils';
 import FilterPanel from '../components/routes/FilterPanel';
-import ViewToggle from "../components/ViewToggle";
+import ViewToggle from "../components/routes/ViewToggle";
 import Pagination from "../components/routes/Pagination";
 
 
