@@ -1,18 +1,18 @@
-import RoutesTopBar from "../components/routes/RoutesTopBar";
-import RouteCard from "../components/routes/RouteCard";
 import { useState, useEffect, useMemo, useCallback } from "react";
-import AddRouteModal from '../components/AddRouteModal';
-import { createRoute, getUserRoutes, deleteRoute, bulkDeleteRoutes, bulkUpdateRoutes } from '../services/routeApi';
-import ListSkeleton from "../components/skeletons/ListSkeleton";
-import GridSkeleton from "../components/skeletons/GridSkeleton";
-import { updateRoute } from '../services/routeApi';
-import SortDropdown from '../components/routes/SortDropdown';
+import { createRoute, getUserRoutes, updateRoute, deleteRoute, bulkDeleteRoutes, bulkUpdateRoutes } from '../services/routeApi';
 import type { SortOption } from "../components/routes/SortDropdown";
 import { getGradeIndex } from '../utils/gradeUtils';
+
+import RoutesTopBar from "../components/routes/RoutesTopBar";
+import RouteCard from "../components/routes/RouteCard";
+import AddRouteModal from '../components/AddRouteModal';
+import ListSkeleton from "../components/skeletons/ListSkeleton";
+import GridSkeleton from "../components/skeletons/GridSkeleton";
 import FilterPanel from '../components/routes/FilterPanel';
-import ViewToggle from "../components/routes/ViewToggle";
 import Pagination from "../components/routes/Pagination";
 import BulkEditModal from '../components/routes/BulkEditModal';
+import BulkActionsBar from '../components/routes/BulkActionsBar';
+import RoutesToolbar from '../components/routes/RoutesToolbar';
 
 
 interface Route {
@@ -48,25 +48,29 @@ const defaultFilters = {
 
 function MyRoutes() {
 
-    const [isModalOpen, setIsModalOpen] = useState(false);
-    const [isLoading, setIsLoading] = useState(false);
     const [routes, setRoutes] = useState<Route[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
+    
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [showBulkEditModal, setShowBulkEditModal] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const [viewMode, setViewMode] = useState<ViewMode>('list');
     const [isTogglingView, setIsTogglingView] = useState(false);
+    const [isBulkMode, setIsBulkMode] = useState(false);
+    const [selectedRoutes, setSelectedRoutes] = useState<Set<number>>(new Set());
+    
     const [searchQuery, setSearchQuery] = useState('');
     const [sortBy, setSortBy] = useState<SortOption>('date_desc');
     const [filters, setFilters] = useState(defaultFilters);
     const [showFilters, setShowFilters] = useState(false);
-    const [isBulkMode, setIsBulkMode] = useState(false);
+    
     const [currentPage, setCurrentPage] = useState(1);
     const [itemsPerPage, setItemsPerPage] = useState(25);
     const itemsPerPageOptions = [25, 50, 100];
-    const [selectedRoutes, setSelectedRoutes] = useState<Set<number>>(new Set());
-    const [showBulkEditModal, setShowBulkEditModal] = useState(false);
 
 
+    // Fetch routes
     const fetchRoutes = async () => {
         setLoading(true);
         setError('');
@@ -85,14 +89,17 @@ function MyRoutes() {
         fetchRoutes();
     }, []);
 
+    // Open Add Route modal
     const handleAddRoute = useCallback(() => {
         setIsModalOpen(true);
     }, []);
 
+    // Close Add Route modal
     const handleCloseModal = () => {
         setIsModalOpen(false);
     };
 
+    // Form submission for creating a new route
     const handleSubmitRoute = useCallback(async (data: any) => {
 
         setIsLoading(true);
@@ -117,6 +124,7 @@ function MyRoutes() {
         }
     }, []);
 
+    // Edit a single route
     const handleEditRoute = useCallback(async (id: number, data: any) => {
 
         try {
@@ -133,6 +141,7 @@ function MyRoutes() {
         }
     }, []);
 
+    // Delete a single route
     const handleDeleteRoute = useCallback(async (id: number) => {
 
         if (!confirm('Are you sure you want to delete this route?')) return;
@@ -148,6 +157,7 @@ function MyRoutes() {
         }
     }, []);
 
+    // Switch between list and grid view
     const handleViewToggle = useCallback((mode: ViewMode) => {
 
         if (mode === viewMode) return;
@@ -160,20 +170,57 @@ function MyRoutes() {
         }, 100);
     }, [viewMode]);
 
+    // Updates search query state
     const handleSearch = useCallback((query: string) => {
         setSearchQuery(query);
     }, []);
 
+    // Updates the sort option
+    const handleSortChange = useCallback((sort: SortOption) => {
+        setSortBy(sort);
+    }, []);
+
+    // Toggle filter panel visibility
+    const handleToggleFilters = useCallback(() => {
+        setShowFilters(prev => !prev);
+    }, []);
+
+    // Update all filter values
+    const handleFilterChange = useCallback((newFilters: any) => {
+        setFilters(newFilters);
+    }, [defaultFilters]);
+
+    // Reset all filters
+    const handleClearFilters = useCallback(() => {
+        setFilters(defaultFilters);
+    }, []);
+
+    // Count active filters
+    const activeFilterCount = useMemo(() => {
+        let count = 0;
+        if (filters.dateFrom) count++;
+        if (filters.dateTo) count++;
+        if (filters.sportGradeMin) count++;
+        if (filters.sportGradeMax) count++;
+        if (filters.boulderGradeMin) count++;
+        if (filters.boulderGradeMax) count++;
+        count += filters.styles.length;
+        count += filters.routeTypes.length;
+        return count;
+    }, [filters]);
+
+    // Extract unique route types from routes array
     const availableRouteTypes = useMemo(() => {
         const types = new Set(routes.map(r => r.route_type));
         return Array.from(types);
     }, [routes]);
 
-
+    // Apply search query and filters, then sort the filtered routes
     const filteredAndSortedRoutes = useMemo(() => {
 
         let result = [...routes];
 
+        // 1. Search query matches
         if (searchQuery.trim()) {
             const query = searchQuery.toLowerCase().trim();
             result = result.filter(route => 
@@ -186,6 +233,7 @@ function MyRoutes() {
             )
         }
 
+        // 2. Filter matches
         if (filters.routeTypes.length > 0) {
             result = result.filter(r => filters.routeTypes.includes(r.route_type));
         }
@@ -221,6 +269,7 @@ function MyRoutes() {
             });
         }
 
+        // 3. Sort the filtered results
         result.sort((a, b) => {
             switch (sortBy) {
                 case 'date_desc':
@@ -247,31 +296,7 @@ function MyRoutes() {
         return result;
     }, [routes, searchQuery, sortBy, filters])
 
-    const handleSortChange = useCallback((sort: SortOption) => {
-        setSortBy(sort);
-    }, []);
-
-    const activeFilterCount = useMemo(() => {
-        let count = 0;
-        if (filters.dateFrom) count++;
-        if (filters.dateTo) count++;
-        if (filters.sportGradeMin) count++;
-        if (filters.sportGradeMax) count++;
-        if (filters.boulderGradeMin) count++;
-        if (filters.boulderGradeMax) count++;
-        count += filters.styles.length;
-        count += filters.routeTypes.length;
-        return count;
-    }, [filters]);
-
-    const handleFilterChange = useCallback((newFilters: any) => {
-        setFilters(newFilters);
-    }, [defaultFilters]);
-
-    const handleClearFilters = useCallback(() => {
-        setFilters(defaultFilters);
-    }, []);
-
+    // Paginate routes based on current page and items per page
     const paginatedRoutes = useMemo(() => {
         const startIndex = (currentPage - 1) * itemsPerPage;
         return filteredAndSortedRoutes.slice(startIndex, startIndex + itemsPerPage);
@@ -279,23 +304,27 @@ function MyRoutes() {
 
     const totalPages = Math.ceil(filteredAndSortedRoutes.length / itemsPerPage);
 
+    // Reset to page 1 when search, filter or sort changes
     useEffect(() => {
         setCurrentPage(1);
     }, [searchQuery, filters, sortBy]);
 
+    // Reset to page 1 when items per page changes
     useEffect(() => {
         setCurrentPage(1);
     }, [itemsPerPage]);
 
+    // Navigate to a specific page
     const handlePageChange = useCallback((page: number) => {
         setCurrentPage(page);
     }, []);
 
+    // Update the number of routes displayed per page
     const handleItemsPerPageChange = useCallback((newItemsPerPage: number) => {
         setItemsPerPage(newItemsPerPage);
     }, []);
 
-
+    // Toggles selection for a single route
     const handleToggleSelect = useCallback((id: number) => {
 
         setSelectedRoutes(prev => {
@@ -309,6 +338,7 @@ function MyRoutes() {
         });
     }, []);
 
+    // Select or deselect all routes on the current page
     const handleSelectAll = useCallback((checked: boolean) => {
 
         if (checked) {
@@ -326,31 +356,12 @@ function MyRoutes() {
         }
     }, [paginatedRoutes]);
 
-
-    const selectedOnPage = useMemo(() => {
-        const currentPageIds = new Set(paginatedRoutes.map(r => r.id));
-        return Array.from(selectedRoutes).filter(id => currentPageIds.has(id)).length;
-    }, [paginatedRoutes, selectedRoutes]);
-    
-
-    // Check if all routes on current page are selected
-    const allSelectedOnPage = useMemo(() => {
-        return paginatedRoutes.length > 0 && 
-               paginatedRoutes.every(route => selectedRoutes.has(route.id));
-    }, [paginatedRoutes, selectedRoutes]);
-    
-
-    // Total selected count
-    const totalSelected = useMemo(() => {
-        return selectedRoutes.size;
-    }, [selectedRoutes]);
-
-
+    // Clear all selections
     const handleClearSelections = useCallback(() => {
         setSelectedRoutes(new Set());
     }, []);
 
-
+    // Toggle bulk selection mode. When exiting bulk mode, clear all selections
     const handleToggleBulkMode = useCallback(() => {
 
         setIsBulkMode(prev => {
@@ -361,7 +372,7 @@ function MyRoutes() {
         });
     }, []);
 
-
+    // Perform a bulk update based on all selected routes
     const handleBulkUpdate = useCallback(async (updates: any) => {
         const ids = Array.from(selectedRoutes);
         if (ids.length === 0) return;
@@ -379,6 +390,7 @@ function MyRoutes() {
         }
     }, [selectedRoutes]);
 
+    // Perform a bulk delete based on all selected routes
     const handleBulkDelete = useCallback(async () => {
         const ids = Array.from(selectedRoutes);
         if (ids.length === 0) return;
@@ -405,95 +417,30 @@ function MyRoutes() {
             />
             <div className="py-4 px-2 bg-gray-100 flex flex-col items-center">
                 <div className="flex items-center justify-between w-19/20 mb-4">
-                    <div className="text-sm text-gray-500">Showing {paginatedRoutes.length} of {filteredAndSortedRoutes.length} routes</div>
-                    <div className="flex items-center ml-auto mt-[1px]">    
-                        <button
-                            onClick={handleToggleBulkMode}
-                            className={`flex items-center cursor-pointer mr-1 gap-1.5 px-3 py-1.5 text-sm rounded-lg transition-colors duration-200 ${
-                                isBulkMode 
-                                    ? 'bg-blue-600 text-white font-semibold hover:bg-blue-700 active:bg-blue-800' 
-                                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200 active:bg-gray-300'
-                            }`}
-                        >
-                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
-                            </svg>
-                            {isBulkMode ? 'Exit Select' : 'Select Routes'}
-                        </button>
-                        <button
-                            onClick={() => setShowFilters(!showFilters)}
-                            className="flex items-center mr-1 cursor-pointer gap-2 px-3 py-1.5 text-sm bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors relative"
-                        >
-                            <svg className="w-4 h-4 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
-                            </svg>
-                            <span className="text-gray-700">Filter</span>
-                            {activeFilterCount > 0 && (
-                                <span className="flex items-center justify-center w-5 h-5 text-xs font-medium text-white bg-blue-600 rounded-full -mr-1">
-                                    {activeFilterCount}
-                                </span>
-                            )}
-                        </button>
-                        <div className="ml-auto mr-5">
-                            <SortDropdown 
-                                sortBy={sortBy} 
-                                onSortChange={handleSortChange} 
+                    <div className="flex items-center mb-2 w-full flex-col xl:flex-row">
+                        <RoutesToolbar
+                            routeCount={filteredAndSortedRoutes.length}
+                            paginatedCount={paginatedRoutes.length}
+                            isBulkMode={isBulkMode}
+                            onToggleBulkMode={handleToggleBulkMode}
+                            showFilters={showFilters}
+                            onToggleFilters={handleToggleFilters}
+                            activeFilterCount={activeFilterCount}
+                            sortBy={sortBy}
+                            onSortChange={handleSortChange}
+                            viewMode={viewMode}
+                            onViewToggle={handleViewToggle}
+                        />
+                        {isBulkMode && selectedRoutes.size > 0 && (
+                            <BulkActionsBar
+                                selectedCount={selectedRoutes.size}
+                                onClear={handleClearSelections}
+                                onEdit={() => setShowBulkEditModal(true)}
+                                onBulkUpdate={handleBulkUpdate}
+                                onBulkDelete={handleBulkDelete}
                             />
-                        </div>
+                        )}
                     </div>
-                    <ViewToggle viewMode={viewMode} onToggle={handleViewToggle} />
-                    {isBulkMode && selectedRoutes.size > 0 && (
-                        <div className="w-19/20 mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg flex flex-wrap items-center justify-between gap-3">
-                            <div className="flex items-center gap-3">
-                                <span className="text-sm font-medium text-blue-800">
-                                    {selectedRoutes.size} route{selectedRoutes.size > 1 ? 's' : ''} selected
-                                </span>
-                                <button
-                                    onClick={handleClearSelections}
-                                    className="text-sm text-blue-600 hover:text-blue-800 transition-colors"
-                                >
-                                    Clear All
-                                </button>
-                            </div>
-
-                            {/* Selected routes options */}
-
-                            <div className="flex flex-wrap items-center gap-2">
-                                <button
-                                    onClick={() => setShowBulkEditModal(true)}
-                                    className="px-3 py-1.5 cursor-pointer text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-1.5"
-                                >
-                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-                                    </svg>
-                                    Edit Selected
-                                </button>
-                                
-                                <button
-                                    onClick={() => handleBulkUpdate({ visibility: 'public' })}
-                                    className="px-3 py-1.5 cursor-pointer text-sm bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
-                                >
-                                    Make Public
-                                </button>
-                                <button
-                                    onClick={() => handleBulkUpdate({ visibility: 'private' })}
-                                    className="px-3 py-1.5 cursor-pointer text-sm bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
-                                >
-                                    Make Private
-                                </button>
-                                
-                                <button
-                                    onClick={handleBulkDelete}
-                                    className="px-3 py-1.5 cursor-pointer font-semibold text-sm bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors flex items-center gap-1.5"
-                                >
-                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                    </svg>
-                                    Delete
-                                </button>
-                            </div>
-                        </div>
-                    )}
                 </div>
                 {isTogglingView ? (
                     viewMode === 'list' ? <ListSkeleton count={25} /> : <GridSkeleton count={15} />

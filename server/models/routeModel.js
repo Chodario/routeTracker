@@ -133,25 +133,35 @@ class Route {
             return [];
         }
     
+        console.log('📝 Bulk update received:', { userId, routeIds, updates });
+    
+        const allowedFields = [
+            'visibility', 'route_type', 'style', 'grade', 
+            'crag', 'city', 'country', 'belayer', 'height',
+            'comment'  // ✅ Added comment
+        ];
+    
+        const filteredUpdates = {};
+        for (const [key, value] of Object.entries(updates)) {
+            if (allowedFields.includes(key) && value !== undefined && value !== null && value !== '') {
+                filteredUpdates[key] = value;
+            }
+        }
+    
+        if (Object.keys(filteredUpdates).length === 0) {
+            console.log('⚠️ No valid fields to update. Received:', updates);
+            console.log('📋 Allowed fields:', allowedFields);
+            throw new Error('No valid fields to update');
+        }
+    
         const setClauses = [];
         const values = [];
         let paramCount = 1;
     
-        const allowedFields = [
-            'visibility', 'route_type', 'style', 'grade', 
-            'crag', 'city', 'country', 'belayer', 'height'
-        ];
-    
-        for (const [key, value] of Object.entries(updates)) {
-            if (allowedFields.includes(key) && value !== undefined) {
-                setClauses.push(`${key} = $${paramCount}`);
-                values.push(value);
-                paramCount++;
-            }
-        }
-    
-        if (setClauses.length === 0) {
-            throw new Error('No valid fields to update');
+        for (const [key, value] of Object.entries(filteredUpdates)) {
+            setClauses.push(`${key} = $${paramCount}`);
+            values.push(value);
+            paramCount++;
         }
     
         setClauses.push(`updated_at = CURRENT_TIMESTAMP`);
@@ -167,6 +177,9 @@ class Route {
             WHERE id IN (${placeholders}) AND user_id = $${paramCount}
             RETURNING *
         `;
+    
+        console.log('📝 Bulk update query:', query);
+        console.log('📝 Values:', values);
     
         const result = await pool.query(query, values);
         return result.rows;
