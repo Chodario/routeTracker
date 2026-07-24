@@ -27,6 +27,9 @@ interface RouteCardProps {
     onEdit: (id: number, data: any) => Promise<{ route: Route }>;
     viewMode: 'list' | 'grid';
     index?: number;
+    isBulkMode?: boolean;
+    isSelected?: boolean;
+    onToggleSelect?: (id: number) => void;
 }
 
 const RouteCard = memo(function RouteCard({
@@ -34,7 +37,10 @@ const RouteCard = memo(function RouteCard({
     onDelete,
     onEdit,
     viewMode,
-    index
+    index,
+    isBulkMode = false,
+    isSelected = false,
+    onToggleSelect,
 }: RouteCardProps) {
     
     const [showInfoModal, setShowInfoModal] = useState(false);
@@ -116,10 +122,28 @@ const RouteCard = memo(function RouteCard({
         return (
             <>
                 <div 
-                    className='bg-white text-gray-800 hover:bg-blue-200 transition-colors duration-200 cursor-pointer w-full border-b border-gray-200 flex items-center h-[30px] pr-2'
+                    className='bg-white text-gray-800 hover:bg-blue-100 transition-colors duration-200 cursor-pointer w-full border-b border-gray-200 flex items-center h-[30px] pr-2'
                     onClick={() => setShowInfoModal(true)}
                 >
-                    <div className='text-center flex justify-center items-center font-semibold h-full text-sm min-w-[35px] w-[35px] border-r border-gray-200'>{index}</div>
+                    {isBulkMode && (
+                        <div 
+                            className="flex items-center justify-center min-w-[35px] w-[35px] border-r border-gray-200 h-full"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                onToggleSelect(route.id);
+                            }}
+                        >
+                            <input
+                                type="checkbox"
+                                checked={isSelected}
+                                onChange={() => {}}
+                                className="w-4 h-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500 cursor-pointer"
+                            />
+                        </div>
+                    )}
+                    {!isBulkMode && (
+                        <div className='text-center flex justify-center items-center font-semibold h-full text-sm min-w-[35px] w-[35px] border-r border-gray-200'>{index}</div>
+                    )}
                     <div className='text-[14px] px-2 flex items-center border-r h-full border-gray-200 min-w-[100px] w-[100px]'>{formatDate(route.route_date)}</div>
                     <div className='text-[15px] px-2 flex items-center border-r h-full border-gray-200 min-w-[120px] md:w-1/4 w-3/8'>
                         <div className='truncate'>{route.name}</div>
@@ -171,10 +195,28 @@ const RouteCard = memo(function RouteCard({
                         cursor-pointer flex flex-col
                     `}
                     onClick={() => setShowInfoModal(true)}
-                >
+                >                  
                     <div className="p-5 flex-1">
                         <div className="flex justify-between items-center mb-3">
-                            <div className='text-[18px] font-semibold mr-1 text-gray-800'>{index}.</div>
+                            {isBulkMode && (
+                                <div 
+                                    className="mr-2 mt-1"
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        onToggleSelect(route.id);
+                                    }}
+                                >
+                                    <input
+                                        type="checkbox"
+                                        checked={isSelected}
+                                        onChange={() => {}}
+                                        className="w-4 h-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500 cursor-pointer"
+                                    />
+                                </div>
+                            )}
+                            {!isBulkMode && (
+                                <div className='text-[18px] font-semibold mr-1 text-gray-800'>{index}.</div>
+                            )}
                             <div className="flex-1 min-w-0">
                                 <h3 className="text-lg font-semibold text-gray-800 truncate">
                                     {route.name}
