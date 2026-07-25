@@ -1,9 +1,8 @@
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import { 
     HomeIcon,
     ClipboardDocumentIcon,
-    NumberedListIcon,
     ChartBarSquareIcon,
     UserGroupIcon,
     UserIcon,
@@ -14,20 +13,18 @@ interface SideBarProps {
     user: any;
     onLogout: () => void;
     isLoggingOut: boolean;
-    // collapsed: boolean;
 }
 
 function SideBar({ user, onLogout, isLoggingOut }: SideBarProps) {
 
     const location = useLocation();
     const navigate = useNavigate();
-    const [selectedPage, setSelectedPage] = useState('Feed');
 
     const navItems = [
         { path: '/feed', label: 'Feed', icon: HomeIcon },
         { path: '/routes', label: 'Routes', icon: ClipboardDocumentIcon },
         { path: '/stats', label: 'Stats', icon: ChartBarSquareIcon },
-        { path: '/profile', label: 'Social', icon: UserGroupIcon },
+        { path: '/social', label: 'Social', icon: UserGroupIcon },
         { path: '/profile', label: 'Profile', icon: UserIcon },
     ]
 
@@ -54,14 +51,11 @@ function SideBar({ user, onLogout, isLoggingOut }: SideBarProps) {
                         className={`
                             md:w-[124px] md:flex-row flex flex-col items-center justify-center
                             md:justify-start md:mb-2 cursor-pointer rounded-md hover:bg-gray-100
-                            ${selectedPage === item.label ? 'bg-blue-100 text-blue-900' : ''}
+                            ${location.pathname === item.path ? 'bg-blue-100 text-blue-900' : ''}
                             md:px-2 py-1 transition-colors duration-200 ease active:bg-gray-200
                             min-w-[60px] w-[70px]
                         `}
-                        onClick={()=> {
-                            navigate(item.path)
-                            setSelectedPage(item.label)
-                        }}
+                        onClick={()=> navigate(item.path)}
                     >
                         <div className='w-5 h-5 md:mr-2'><item.icon className='' /></div>
                         <div className='w-auto'>{item.label}</div>

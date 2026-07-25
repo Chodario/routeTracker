@@ -1,0 +1,12 @@
+@keyframes expand-height {
+    from {
+        height: 0px;
+    }
+    to {
+        height: var(--target-height);
+    }
+}
+
+.grade-count-chart {
+    animation: expand-height 0.35s ease-out forwards;
+}

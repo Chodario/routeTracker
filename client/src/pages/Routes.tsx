@@ -14,7 +14,6 @@ import BulkEditModal from '../components/routes/BulkEditModal';
 import BulkActionsBar from '../components/routes/BulkActionsBar';
 import RoutesToolbar from '../components/routes/RoutesToolbar';
 
-
 interface Route {
     id: number;
     name: string;
@@ -70,7 +69,7 @@ function MyRoutes() {
     const itemsPerPageOptions = [25, 50, 100];
 
 
-    // Fetch routes
+    // Fetch user routes
     const fetchRoutes = async () => {
         setLoading(true);
         setError('');
@@ -304,15 +303,10 @@ function MyRoutes() {
 
     const totalPages = Math.ceil(filteredAndSortedRoutes.length / itemsPerPage);
 
-    // Reset to page 1 when search, filter or sort changes
+    // Reset to page 1 when search, filter, sort or items per page change
     useEffect(() => {
         setCurrentPage(1);
-    }, [searchQuery, filters, sortBy]);
-
-    // Reset to page 1 when items per page changes
-    useEffect(() => {
-        setCurrentPage(1);
-    }, [itemsPerPage]);
+    }, [searchQuery, filters, sortBy, itemsPerPage]);
 
     // Navigate to a specific page
     const handlePageChange = useCallback((page: number) => {
