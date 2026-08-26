@@ -31,7 +31,7 @@ function RouteChart({ distribution, maxCount }: RouteChartProps) {
     const graphHeight = windowHeight <= 700 ? 300 : 400
 
     return(
-        <div className='flex items-center justify-center h-full w-full'>
+        <div className={`flex items-end justify-center ${graphHeight === 300 ? 'h-[350px]' : 'h-[450px]'} w-full`}>
             <div className='flex items-end justify-center'>
                 {Object.keys(distribution).map((grade) => {
                     const data = distribution[grade];

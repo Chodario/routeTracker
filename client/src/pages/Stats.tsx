@@ -6,6 +6,8 @@ import StatsTopBar from '../components/stats/StatsTopBar';
 import RouteChart from '../components/stats/RouteChart';
 import RoutePyramid from '../components/stats/RoutePyramid';
 import GraphToggle from '../components/stats/GraphToggle';
+import StyleLabels from '../components/stats/StyleLabels';
+import GradeRangeFilter from '../components/stats/GradeRangeFilter';
 
 
 interface Route {
@@ -44,6 +46,9 @@ function Stats() {
     const [activeTab, setActiveTab] = useState<'sport' | 'boulder'>('sport');
     const [selectedGrades, setSelectedGrades] = useState<string[]>([]);
     const [graphView, setGraphView] = useState<'chart' | 'pyramid'>('chart');
+
+    const [minGrade, setMinGrade] = useState<string>('');
+    const [maxGrade, setMaxGrade] = useState<string>('');
 
     // Fetch user routes
     const fetchRoutes = async () => {
@@ -121,16 +126,62 @@ function Stats() {
         return distribution;
     }, [routes, activeTab]);
 
+    const fullGradeList = activeTab === 'sport' ? sportGrades : boulderGrades;
+
+    // Clear grade range filters
+    const handleClearGrades = () => {
+        setMinGrade('');
+        setMaxGrade('');
+    };
+
+    // Filter distribution based on selected grade range
+    const filteredDistribution = useMemo(() => {
+
+        if (!minGrade && !maxGrade) {
+            return gradeDistribution;
+        }
+
+        const userGrades = Object.keys(gradeDistribution);
+
+        if (userGrades.length === 0) {
+            return {};
+        }
+
+        const userGradeIndexes = userGrades.map(g => fullGradeList.indexOf(g));
+        const userMinIndex = Math.min(...userGradeIndexes);
+        const userMaxIndex = Math.max(...userGradeIndexes);
+
+        const minIdx = minGrade 
+        ? Math.max(fullGradeList.indexOf(minGrade), userMinIndex)
+        : userMinIndex;
+
+        const maxIdx = maxGrade 
+        ? Math.min(fullGradeList.indexOf(maxGrade), userMaxIndex)
+        : userMaxIndex;
+
+        if (minIdx > maxIdx) {
+            return {};
+        }
+        
+        const filtered: GradeStats = {};
+        Object.keys(gradeDistribution).forEach(grade => {
+            const idx = fullGradeList.indexOf(grade);
+            if (idx >= minIdx && idx <= maxIdx) {
+                filtered[grade] = gradeDistribution[grade];
+            }
+        });
+
+        return filtered;
+    }, [gradeDistribution, minGrade, maxGrade, fullGradeList]);
+
     // Calculate max for bar scaling
-    const maxCount = useMemo(() => {
+    const filteredMaxCount = useMemo(() => {
         let max = 0;
-        Object.values(gradeDistribution).forEach(data => {
+        Object.values(filteredDistribution).forEach(data => {
             if (data.total > max) max = data.total;
         });
         return max || 1;
-    }, [gradeDistribution]);
-
-
+    }, [filteredDistribution]);
 
     return (
         <div className="w-full h-full bg-gray-50 pt-[55px] pb-[80px] md:pb-0">
@@ -141,21 +192,40 @@ function Stats() {
             <div className='w-full flex flex-col items-center'>
                 <div className='flex flex-col items-center pt-14 md:pb-4 pb-[86px]'>
                     {graphView === 'chart' && (
-                        <RouteChart 
-                            distribution={gradeDistribution}
-                            maxCount={maxCount}
-                        />
+                        <div className='border'>
+                            <RouteChart 
+                                distribution={filteredDistribution}
+                                maxCount={filteredMaxCount}
+                            />
+                        </div>
                     )}
                     {graphView === 'pyramid' && (
-                        <RoutePyramid 
-                            distribution={gradeDistribution}
-                            maxCount={maxCount}
-                        />
+                        <div className='border'>
+                            <RoutePyramid 
+                                distribution={filteredDistribution}
+                                maxCount={filteredMaxCount}
+                            />
+                        </div>
                     )}
-                    <GraphToggle 
-                        graphView={graphView}
-                        onToggle={handleGraphToggle}
-                    />
+                    <div className='mt-4 mb-2'>
+                        <StyleLabels />
+                    </div>
+                    <div className='mt-3'>
+                        <GradeRangeFilter 
+                            fullGradeList={fullGradeList}
+                            maxGrade={maxGrade}
+                            minGrade={minGrade}
+                            onMaxGradeChange={setMaxGrade}
+                            onMinGradeChange={setMinGrade}
+                            onClear={handleClearGrades}
+                        />
+                    </div>
+                    <div className='mb-4'>
+                        <GraphToggle 
+                            graphView={graphView}
+                            onToggle={handleGraphToggle}
+                        />
+                    </div>
                 </div>
             </div>
         </div>

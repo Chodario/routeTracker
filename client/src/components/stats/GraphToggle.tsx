@@ -7,7 +7,7 @@ interface GraphToggleProps {
 
 const TypeToggle = memo(function TypeToggle({ graphView, onToggle }: GraphToggleProps) {
     return (
-        <div className="flex items-center h-[35px] p-1 bg-gray-50 mt-3">
+        <div className="flex items-center h-[35px] p-1 bg-gray-50">
             <button
                 onClick={() => onToggle('chart')}
                 className={`py-1 px-2 rounded-l cursor-pointer transition-colors duration-200 cursor-pointer text-[14px] ${
