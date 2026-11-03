@@ -1,5 +1,12 @@
 const pool = require('../db');
 
+const emptyToNull = (value) => (value === '' || value === undefined ? null : value);
+
+const toIntegerOrNull = (value) => {
+    if (value === '' || value === undefined || value === null) return null;
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : null;
+};
 
 class Route {
 
@@ -28,8 +35,19 @@ class Route {
             RETURNING *
         `;
         const values = [
-            user_id, route_date, route_type, name, grade, height,
-            style, crag, city, country, belayer, comment, visibility
+            user_id,
+            emptyToNull(route_date),
+            route_type,
+            name,
+            grade,
+            toIntegerOrNull(height),
+            style,
+            emptyToNull(crag),
+            emptyToNull(city),
+            emptyToNull(country),
+            emptyToNull(belayer),
+            emptyToNull(comment),
+            visibility
         ];
         const result = await pool.query(query, values);
         return result.rows[0];
@@ -120,9 +138,20 @@ class Route {
             RETURNING *
         `;
         const values = [
-            route_date, route_type, name, grade, height,
-            style, crag, city, country, belayer, comment,
-            visibility, id, userId
+            emptyToNull(route_date),
+            emptyToNull(route_type),
+            emptyToNull(name),
+            emptyToNull(grade),
+            toIntegerOrNull(height),
+            emptyToNull(style),
+            emptyToNull(crag),
+            emptyToNull(city),
+            emptyToNull(country),
+            emptyToNull(belayer),
+            emptyToNull(comment),
+            emptyToNull(visibility),
+            id,
+            userId
         ];
         const result = await pool.query(query, values);
         return result.rows[0];

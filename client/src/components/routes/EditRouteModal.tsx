@@ -68,7 +68,11 @@ function EditRouteModal({ isOpen, route, onClose, onSave, isLoading }: EditRoute
 
     const onSubmit = (data: any) => {
         if (route) {
-            onSave(route.id, data);
+            onSave(route.id, {
+                ...data,
+                route_date: data.route_date || null,
+                height: data.height === '' || data.height == null ? null : Number(data.height),
+            });
         }
     };
 
