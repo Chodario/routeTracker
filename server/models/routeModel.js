@@ -125,14 +125,14 @@ class Route {
                 route_type = COALESCE($2, route_type),
                 name = COALESCE($3, name),
                 grade = COALESCE($4, grade),
-                height = COALESCE($5, height),
+                height = $5,
                 style = COALESCE($6, style),
-                crag = COALESCE($7, crag),
-                city = COALESCE($8, city),
-                country = COALESCE($9, country),
-                belayer = COALESCE($10, belayer),
-                comment = COALESCE($11, comment),
-                visibility = COALESCE($12, visibility),
+                crag = $7,
+                city = $8,
+                country = $9,
+                belayer = $10,
+                comment = $11,
+                visibility = $12,
                 updated_at = CURRENT_TIMESTAMP
             WHERE id = $13 AND user_id = $14
             RETURNING *

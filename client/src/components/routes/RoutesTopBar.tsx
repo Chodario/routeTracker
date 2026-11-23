@@ -81,7 +81,7 @@ function RoutesTopBar({ onAddRoute, routeCount, onSearch }: RoutesTopBarProps ) 
                     </div>
                 </div>
                 <button 
-                    className="flex items-center ml-auto cursor-pointer gap-1.5 px-3.5 pl-3 py-1.5 bg-blue-500 hover:bg-blue-600 text-white text-sm font-medium rounded-lg transition-colors duration-200 hover:shadow-md active:bg-blue-700"
+                    className="flex items-center ml-auto cursor-pointer gap-1.5 px-3.5 pl-3 py-1.5 bg-blue-500 hover:bg-blue-600 text-white text-sm font-medium rounded-lg transition-colors duration-200 active:bg-blue-700"
                     onClick={onAddRoute}
                 >+ Add route</button>
             </div>    

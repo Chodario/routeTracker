@@ -29,14 +29,25 @@ function EditRouteModal({ isOpen, route, onClose, onSave, isLoading }: EditRoute
     
     const { register, handleSubmit, reset, formState: { errors } } = useForm();
 
+    const toDateInputValue = (value: string | null) => {
+        if (!value) return '';
+        if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return '';
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+    };
+
     useEffect(() => {
-        if (route) {
+        if (isOpen && route) {
             reset({
                 name: route.name,
                 grade: route.grade,
                 route_type: route.route_type,
                 style: route.style,
-                route_date: route.route_date || '',
+                route_date: toDateInputValue(route.route_date) || '',
                 height: route.height || '',
                 crag: route.crag || '',
                 city: route.city || '',
@@ -46,7 +57,7 @@ function EditRouteModal({ isOpen, route, onClose, onSave, isLoading }: EditRoute
                 visibility: route.visibility || 'private',
             });
         }
-    }, [route, reset]);
+    }, [route, reset, isOpen]);
 
     useEffect(() => {
         const handleEsc = (e: KeyboardEvent) => {

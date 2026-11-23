@@ -5,7 +5,7 @@ import { getGradeIndex } from '../utils/gradeUtils';
 
 import RoutesTopBar from "../components/routes/RoutesTopBar";
 import RouteCard from "../components/routes/RouteCard";
-import AddRouteModal from '../components/AddRouteModal';
+import AddRouteModal from '../components/routes/AddRouteModal';
 import ListSkeleton from "../components/skeletons/ListSkeleton";
 import GridSkeleton from "../components/skeletons/GridSkeleton";
 import FilterPanel from '../components/routes/FilterPanel';
@@ -107,6 +107,7 @@ function MyRoutes() {
 
             const result = await createRoute(data);
             console.log('Route created:', result);
+            window.alert('Route created successfully');
             
             setRoutes(prev => [result.route, ...prev]);
             
@@ -457,7 +458,7 @@ function MyRoutes() {
                         <p className="text-gray-500 mb-4">Start tracking your climbing adventures!</p>
                         <button
                             onClick={handleAddRoute}
-                            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                            className="px-4 py-2 cursor-pointer bg-blue-500 text-white rounded-lg hover:bg-blue-600 active:bg-blue-700 transition-colors"
                         >
                             + Add Your First Route
                         </button>

@@ -45,3 +45,23 @@ export const sortGradesAsc = (a: string, b: string, routeType: 'sport' | 'boulde
 export const sortGradesDesc = (a: string, b: string, routeType: 'sport' | 'boulder' | 'trad' | 'toprope') => {
     return getGradeIndex(b, routeType) - getGradeIndex(a, routeType);
 };
+
+export const ALLOWED_GRADES_BY_TYPE = {
+    sport: [
+        '1', '2', '3', '4a', '4b', '4c',
+        '5a', '5a+', '5b', '5b+', '5c', '5c+',
+        '6a', '6a+', '6b', '6b+', '6c', '6c+',
+        '7a', '7a+', '7b', '7b+', '7c', '7c+',
+        '8a', '8a+', '8b', '8b+', '8c', '8c+',
+        '9a', '9a+', '9b', '9b+', '9c'
+    ],
+    boulder: [
+        'V0', 'V1', 'V2', 'V3', 'V4', 'V5', 'V6', 'V7', 'V8',
+        'V9', 'V10', 'V11', 'V12', 'V13', 'V14', 'V15', 'V16', 'V17'
+    ],
+    trad: [
+        'M', 'D', 'HD', 'VD', 'HVD', 'S', 'HS',
+        'VS', 'HVS', 'E1', 'E2', 'E3', 'E4', 'E5',
+        'E6', 'E7', 'E8','E9', 'E10', 'E11', 'E12'
+    ]
+};

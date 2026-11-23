@@ -113,8 +113,8 @@ function RouteInfoModal({ isOpen, route, onClose, onEdit, onDelete }: RouteInfoM
                 onClick={(e) => e.stopPropagation()}
             >
                 <div className="sticky top-0 z-10 flex items-center justify-between px-6 py-4 bg-white border-b border-gray-200 rounded-t-xl">
-                    <div className="flex items-center gap-3 min-w-0">
-                        <h2 className="text-2xl font-bold text-gray-800">
+                    <div className="flex items-center gap-3 min-w-0 max-w-[500px]">
+                        <h2 className="text-2xl font-bold text-gray-800 [overflow-wrap:anywhere]">
                             {route.name}
                         </h2>
                         <span className={`px-2.5 py-1 pb-1.5 mt-[4px] mr-1 rounded-full text-xs font-medium ${getTypeColor(route.route_type)}`}>

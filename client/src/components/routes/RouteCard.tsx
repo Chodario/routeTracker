@@ -122,7 +122,7 @@ const RouteCard = memo(function RouteCard({
         return (
             <>
                 <div 
-                    className='bg-white text-gray-800 hover:bg-blue-100 transition-colors duration-200 cursor-pointer w-full border-b border-gray-200 flex items-center h-[30px] pr-2'
+                    className='bg-white text-gray-800 hover:bg-blue-50 transition-colors duration-200 cursor-pointer w-full border-b border-gray-200 flex items-center h-[30px] pr-2'
                     onClick={() => setShowInfoModal(true)}
                 >
                     {isBulkMode && (
@@ -145,19 +145,19 @@ const RouteCard = memo(function RouteCard({
                         <div className='text-center flex justify-center items-center font-semibold h-full text-sm min-w-[35px] w-[35px] border-r border-gray-200'>{index}</div>
                     )}
                     <div className='text-[14px] px-2 flex items-center border-r h-full border-gray-200 min-w-[100px] w-[100px]'>{formatDate(route.route_date)}</div>
-                    <div className='text-[15px] px-2 flex items-center border-r h-full border-gray-200 min-w-[120px] md:w-1/4 w-3/8'>
+                    <div className='text-[14px] px-2 flex items-center border-r h-full font-semibold border-gray-200 min-w-[120px] md:w-1/4 w-3/8'>
                         <div className='truncate'>{route.name}</div>
                     </div>
-                    <div className='text-[15px] px-2 flex items-center justify-center h-full font-semibold border-r border-gray-200 min-w-[55px] w-[55px]'>{route.grade}</div>
+                    <div className='text-[15px] px-2 flex items-center justify-center h-full font-[Arial,sans-serif] font-semibold text-gray-700 border-r border-gray-200 min-w-[55px] w-[55px]'>{route.grade}</div>
                     <div className='text-[15px] px-2 flex items-center justify-center h-full border-r border-gray-200 min-w-[51px] w-[51px]'>{styleAbreviation[route.style]}</div>
                     <div className='text-[14px] px-2 flex items-center border-r h-full border-gray-200 min-w-[45px] md:w-1/6 w-1/4'>
                         <div className='truncate'>{route.crag}</div>
                     </div>
                     <div className='text-[14px] px-2 items-center md:border-r h-full border-gray-200 min-w-[45px] w-1/6 hidden md:flex'>
-                        <div className='truncate'>{route.crag}</div>
+                        <div className='truncate'>{route.city}</div>
                     </div>
                     <div className='text-[14px] px-2 border-r h-full items-center border-gray-200 min-w-[45px] w-1/6 hidden md:flex'>
-                        <div className='truncate'>{route.crag}</div>
+                        <div className='truncate'>{route.country}</div>
                     </div>
                     <div className='text-[14px] px-2 lg:border-r h-full items-center border-gray-200 min-w-[45px] w-1/6 hidden lg:flex'>
                         <div className='truncate'>{route.belayer}</div>
@@ -196,7 +196,7 @@ const RouteCard = memo(function RouteCard({
                     `}
                     onClick={() => setShowInfoModal(true)}
                 >                  
-                    <div className="p-5 flex-1">
+                    <div className="p-5 flex-1 max-w-[237px]">
                         <div className="flex justify-between items-center mb-3">
                             {isBulkMode && (
                                 <div 
@@ -284,16 +284,16 @@ const RouteCard = memo(function RouteCard({
                         )}
                     </div>
 
-                    <div className="px-5 py-3 bg-gray-50 border-t border-gray-100 flex items-center justify-end gap-2">
+                    <div className="px-5 py-2 bg-gray-50 border-t border-gray-100 flex items-center justify-end gap-2">
                         <button
                             onClick={handleEditClick}
-                            className="px-3 py-1.5 text-sm text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg transition-colors"
+                            className="px-3 py-1.5 text-sm cursor-pointer text-blue-600 hover:text-blue-800 hover:bg-blue-100 rounded-lg transition-colors duration-200"
                         >
                             Edit
                         </button>
                         <button
                             onClick={(e) => { e.stopPropagation(); onDelete(route.id); }}
-                            className="px-3 py-1.5 text-sm text-red-600 hover:text-red-800 hover:bg-red-50 rounded-lg transition-colors"
+                            className="px-3 py-1.5 text-sm cursor-pointer text-red-600 hover:text-red-800 hover:bg-red-100 rounded-lg transition-colors duration-200"
                         >
                             Delete
                         </button>

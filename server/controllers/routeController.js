@@ -1,6 +1,27 @@
 const Route = require('../models/routeModel');
 
 
+const ALLOWED_GRADES_BY_TYPE = {
+    sport: [
+        '1', '2', '3', '4a', '4b', '4c',
+    '5a', '5a+', '5b', '5b+', '5c', '5c+',
+    '6a', '6a+', '6b', '6b+', '6c', '6c+',
+    '7a', '7a+', '7b', '7b+', '7c', '7c+',
+    '8a', '8a+', '8b', '8b+', '8c', '8c+',
+    '9a', '9a+', '9b', '9b+', '9c'
+    ],
+    boulder: [
+        'V0', 'V1', 'V2', 'V3', 'V4', 'V5', 'V6', 'V7', 'V8',
+    'V9', 'V10', 'V11', 'V12', 'V13', 'V14', 'V15', 'V16', 'V17'
+    ],
+    trad: [
+        'M', 'D', 'HD', 'VD', 'HVD', 'S', 'HS',
+        'VS', 'HVS', 'E1', 'E2', 'E3', 'E4', 'E5',
+        'E6', 'E7', 'E8','E9', 'E10', 'E11', 'E12'
+    ]
+};
+
+
 exports.createRoute = async (req, res) => {
 
     try {
@@ -10,6 +31,23 @@ exports.createRoute = async (req, res) => {
             ...req.body,
             user_id: userId
         };
+
+        const { route_type, grade } = routeData;
+
+        if (!Object.prototype.hasOwnProperty.call(ALLOWED_GRADES_BY_TYPE, route_type)) {
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid route_type.'
+            });
+        }
+
+        const validGrades = ALLOWED_GRADES_BY_TYPE[route_type];
+        if (typeof grade !== 'string' || !validGrades.includes(grade.trim())) {
+            return res.status(400).json({
+                success: false,
+                message: `Invalid grade "${grade}" for route_type "${route_type}"`
+            });
+        }
 
         const requiredFields = ['route_type', 'name', 'grade', 'style'];
         for (const field of requiredFields) {
