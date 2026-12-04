@@ -404,7 +404,7 @@ function MyRoutes() {
 
 
     return (
-        <div className="w-full h-full bg-gray-50 mt-[50px]">
+        <div className="w-full h-[calc(100%-120px)] bg-gray-100 mt-[50px]">
             <RoutesTopBar 
                 onAddRoute={handleAddRoute}
                 routeCount={filteredAndSortedRoutes.length}
@@ -426,7 +426,7 @@ function MyRoutes() {
                             viewMode={viewMode}
                             onViewToggle={handleViewToggle}
                         />
-                        {isBulkMode && selectedRoutes.size > 0 && (
+                        {isBulkMode && (
                             <BulkActionsBar
                                 selectedCount={selectedRoutes.size}
                                 onClear={handleClearSelections}
@@ -452,7 +452,7 @@ function MyRoutes() {
                         </button>
                     </div>
                 ) : routes.length === 0 ? (
-                    <div className="bg-white rounded-lg shadow p-12 text-center">
+                    <div className="bg-white rounded-lg shadow p-12 mb-[100px] text-center">
                         <div className="text-6xl mb-4">🧗</div>
                         <h3 className="text-xl font-semibold text-gray-900 mb-2">No routes yet</h3>
                         <p className="text-gray-500 mb-4">Start tracking your climbing adventures!</p>
@@ -511,17 +511,15 @@ function MyRoutes() {
                         ))}
                     </div>
                 )}
-                {totalPages > 1 && (
-                    <Pagination
-                        currentPage={currentPage}
-                        totalPages={totalPages}
-                        itemsPerPage={itemsPerPage}
-                        itemsPerPageOptions={itemsPerPageOptions}
-                        onPageChange={handlePageChange}
-                        onItemsPerPageChange={handleItemsPerPageChange}
-                        totalItems={filteredAndSortedRoutes.length}
-                    />
-                )}
+                <Pagination
+                    currentPage={currentPage}
+                    totalPages={totalPages}
+                    itemsPerPage={itemsPerPage}
+                    itemsPerPageOptions={itemsPerPageOptions}
+                    onPageChange={handlePageChange}
+                    onItemsPerPageChange={handleItemsPerPageChange}
+                    totalItems={filteredAndSortedRoutes.length}
+                />
             </div>
             <FilterPanel
                 isOpen={showFilters}

@@ -43,6 +43,13 @@ const RouteCard = memo(function RouteCard({
     onToggleSelect,
 }: RouteCardProps) {
     
+    if (route.name === 'Hrenovka') {
+        console.log(route);
+    }
+    if (route.name === 'Grom') {
+        console.log(route);
+    }
+
     const [showInfoModal, setShowInfoModal] = useState(false);
     const [showEditModal, setShowEditModal] = useState(false);
     const [isEditing, setIsEditing] = useState(false);
@@ -66,13 +73,13 @@ const RouteCard = memo(function RouteCard({
         const colors: Record<string, string> = {
             onsight: 'bg-gray-200 text-black',
             flash: 'bg-orange-100 text-orange-800',
-            red_point: 'bg-red-100 text-red-800',
+            redpoint: 'bg-red-100 text-red-800',
         };
         return colors[style] || 'bg-gray-100 text-gray-800';
     };
 
     const styleAbreviation = {
-        red_point: 'RP',
+        redpoint: 'RP',
         flash: 'F',
         onsight: 'OS',
     }

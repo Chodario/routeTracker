@@ -19,7 +19,7 @@ const BulkActionsBar = memo(function BulkActionsBar({
         <div className="w-full px-3 py-2 mt-2 xl:mt-0 bg-blue-50 border border-blue-200 rounded-lg flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
                 <span className="text-sm font-medium text-blue-800">
-                    {selectedCount} route{selectedCount > 1 ? 's' : ''} selected
+                    {selectedCount} route{(selectedCount > 1) || (selectedCount === 0) ? 's' : ''} selected
                 </span>
                 <button
                     onClick={onClear}
@@ -31,7 +31,7 @@ const BulkActionsBar = memo(function BulkActionsBar({
             <div className="flex flex-wrap items-center gap-2">
                 <button
                     onClick={onEdit}
-                    className="px-3 py-1.5 cursor-pointer text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-1.5"
+                    className="px-3 py-1.5 cursor-pointer text-sm bg-blue-600 text-gray-100 rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-1.5"
                 >
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
@@ -40,13 +40,13 @@ const BulkActionsBar = memo(function BulkActionsBar({
                 </button>
                 <button
                     onClick={() => onBulkUpdate({ visibility: 'public' })}
-                    className="px-3 py-1.5 h-[32px] cursor-pointer text-sm bg-blue-200 border border-gray-400 text-gray-900 rounded-lg hover:bg-blue-300 transition-colors"
+                    className="px-3 py-1.5 h-[32px] cursor-pointer text-sm bg-gray-600 text-gray-100 rounded-lg hover:bg-gray-500 transition-colors"
                 >
                     Make Public
                 </button>
                 <button
                     onClick={() => onBulkUpdate({ visibility: 'private' })}
-                    className="px-3 py-1.5 h-[32px] cursor-pointer text-sm bg-gray-200 border border-gray-400 text-gray-900 rounded-lg hover:bg-gray-300 transition-colors"
+                    className="px-3 py-1.5 h-[32px] cursor-pointer text-sm bg-blue-200 text-gray-800 rounded-lg hover:bg-blue-300 transition-colors"
                 >
                     Make Private
                 </button>

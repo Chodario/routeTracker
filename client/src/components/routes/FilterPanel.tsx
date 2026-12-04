@@ -173,7 +173,7 @@ const FilterPanel = memo(function FilterPanel({
                         <label className="block text-sm font-medium text-gray-700">🎯 Style</label>
                         <div className="flex flex-wrap gap-4">
                             {[
-                                { value: 'red_point', label: 'RP', full: 'Red Point' },
+                                { value: 'redpoint', label: 'RP', full: 'Red Point' },
                                 { value: 'onsight', label: 'OS', full: 'Onsight' },
                                 { value: 'flash', label: 'F', full: 'Flash' },
                             ].map((style) => (

@@ -160,7 +160,7 @@ function EditRouteModal({ isOpen, route, onClose, onSave, isLoading }: EditRoute
                             >
                                 <option value="onsight">Onsight</option>
                                 <option value="flash">Flash</option>
-                                <option value="red_point">Red Point</option>
+                                <option value="redpoint">Red Point</option>
                                 <option value="hang_dog">Hang Dog</option>
                                 <option value="pink_point">Pink Point</option>
                                 <option value="ground_up">Ground Up</option>

@@ -40,7 +40,7 @@ const RoutesToolbar = memo(function RoutesToolbar({
             <div className="flex items-center w-full flex-col xl:flex-row">
                 <div className="flex items-center w-full">
                     {/* Route Count */}
-                    <div className="text-sm text-gray-500">
+                    <div className="text-sm text-gray-500 mr-1 mt-[1px]">
                         Showing {paginatedCount} of {routeCount} routes
                     </div>
 

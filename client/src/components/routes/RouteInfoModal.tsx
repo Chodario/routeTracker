@@ -98,7 +98,7 @@ function RouteInfoModal({ isOpen, route, onClose, onEdit, onDelete }: RouteInfoM
         const colors: Record<string, string> = {
             onsight: 'bg-gray-200 text-black',
             flash: 'bg-orange-100 text-orange-800',
-            red_point: 'bg-red-100 text-red-800',
+            redpoint: 'bg-red-100 text-red-800',
         };
         return colors[style] || 'bg-gray-100 text-gray-800';
     };

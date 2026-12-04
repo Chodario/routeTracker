@@ -8,7 +8,7 @@ interface GradeStats {
         total: number;
         onsight: number;
         flash: number;
-        red_point: number;
+        redpoint: number;
     };
 }
 
@@ -45,10 +45,10 @@ function RouteChart({ distribution, maxCount }: RouteChartProps) {
                             <div 
                                 key={grade + 'onsight'}
                                 style={{ 
-                                    '--target-height': `${(data.red_point as number) * graphHeight/maxCount}px`,
+                                    '--target-height': `${(data.onsight as number) * graphHeight/maxCount}px`,
                                     'width': `${graphWidth/gradeCount}px`,
                                 } as React.CSSProperties}
-                                className='grade-count-chart shadow-[0_4px_12px_-1px_rgba(0,0,0,0.25)] bg-blue-600 rounded-t-[10px]'    
+                                className='grade-count-chart shadow-[0_4px_12px_-1px_rgba(0,0,0,0.25)] bg-gray-700 rounded-t-[10px]'    
                             ></div>
                             <div 
                                 key={grade + 'flash'}
@@ -56,15 +56,15 @@ function RouteChart({ distribution, maxCount }: RouteChartProps) {
                                     '--target-height': `${(data.flash as number) * graphHeight/maxCount}px`,
                                     'width': `${graphWidth/gradeCount}px`,
                                 } as React.CSSProperties}
-                                className={`grade-count-chart shadow-[0_4px_12px_-1px_rgba(0,0,0,0.25)] bg-orange-500 ${data.red_point > 0 ? '' : 'rounded-t-[10px]'}`}
+                                className={`grade-count-chart shadow-[0_4px_12px_-1px_rgba(0,0,0,0.25)] bg-orange-500 ${data.onsight > 0 ? '' : 'rounded-t-[10px]'}`}
                             ></div>
                             <div 
                                 key={grade + 'redpoint'}
                                 style={{
-                                    '--target-height': `${(data.onsight as number) * graphHeight/maxCount}px`,
+                                    '--target-height': `${(data.redpoint as number) * graphHeight/maxCount}px`,
                                     'width': `${graphWidth/gradeCount}px`,
                                 } as React.CSSProperties}
-                                className={`grade-count-chart shadow-[0_4px_12px_-1px_rgba(0,0,0,0.25)] bg-gray-700 ${data.flash > 0 ? '' : (data.red_point > 0 ? '' : 'rounded-t-[10px]')}`}    
+                                className={`grade-count-chart shadow-[0_4px_12px_-1px_rgba(0,0,0,0.25)] bg-blue-600 ${data.flash > 0 ? '' : (data.onsight > 0 ? '' : 'rounded-t-[10px]')}`}    
                             ></div>
                             <div 
                                 className='bg-gray-800 h-1'
@@ -72,7 +72,7 @@ function RouteChart({ distribution, maxCount }: RouteChartProps) {
                             ></div>
                             <div 
                                 key={grade}
-                                className='text-xs sm:text-sm text-center mt-1 text-gray-500'
+                                className='text-[10px] rotate-315 sm:text-[12px] sm:rotate-315 lg:text-[14px] lg:rotate-0 text-center mt-1 text-gray-500'
                                 style={{'width': `${graphWidth/gradeCount}px`} as React.CSSProperties}
                             >{grade}</div>
                         </div>

@@ -134,8 +134,7 @@ function AddRouteModal({ isOpen, onClose, onSubmit, isLoading }: AddRouteModalPr
                                 <option value="">Select style...</option>
                                 <option value="onsight">Onsight</option>
                                 <option value="flash">Flash</option>
-                                <option value="red_point">Red Point</option>
-                                <option value="red_point_2">{'Red Point (2nd try)'}</option>
+                                <option value="redpoint">Red Point</option>
                             </select>
                             {errors.style && (
                                 <p className="mt-1 text-sm text-red-500">{errors.style.message}</p>

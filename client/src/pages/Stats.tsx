@@ -33,7 +33,7 @@ interface GradeStats {
         total: number;
         onsight: number;
         flash: number;
-        red_point: number;
+        redpoint: number;
     };
 }
 
@@ -110,7 +110,7 @@ function Stats() {
         const distribution: GradeStats = {};
         
         gradeRange.forEach(grade => {
-            distribution[grade] = { total: 0, onsight: 0, flash: 0, red_point: 0 };
+            distribution[grade] = { total: 0, onsight: 0, flash: 0, redpoint: 0 };
         });
 
         // Fill with data
@@ -119,7 +119,7 @@ function Stats() {
                 distribution[route.grade].total++;
                 if (route.style === 'onsight') distribution[route.grade].onsight++;
                 else if (route.style === 'flash') distribution[route.grade].flash++;
-                else if (route.style === 'red_point') distribution[route.grade].red_point++;
+                else if (route.style === 'redpoint') distribution[route.grade].redpoint++;
             }
         });
 
@@ -192,12 +192,10 @@ function Stats() {
             <div className='w-full flex flex-col items-center'>
                 <div className='flex flex-col items-center pt-14 md:pb-4 pb-[86px]'>
                     {graphView === 'chart' && (
-                        <div className='border'>
-                            <RouteChart 
-                                distribution={filteredDistribution}
-                                maxCount={filteredMaxCount}
-                            />
-                        </div>
+                        <RouteChart 
+                            distribution={filteredDistribution}
+                            maxCount={filteredMaxCount}
+                        />
                     )}
                     {graphView === 'pyramid' && (
                         <div className='border'>

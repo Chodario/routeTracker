@@ -158,7 +158,7 @@ const BulkEditModal = memo(function BulkEditModal({
                                 <option value="">Leave unchanged</option>
                                 <option value="onsight">Onsight</option>
                                 <option value="flash">Flash</option>
-                                <option value="red_point">Red Point</option>
+                                <option value="redpoint">Red Point</option>
                                 <option value="hang_dog">Hang Dog</option>
                             </select>
                         </div>
