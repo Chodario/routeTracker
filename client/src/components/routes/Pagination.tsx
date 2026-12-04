@@ -86,7 +86,7 @@ const Pagination = memo(function Pagination({
                     <select
                         value={itemsPerPage}
                         onChange={(e) => onItemsPerPageChange(Number(e.target.value))}
-                        className="px-2 py-1 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="px-2 py-1 text-sm cursor-pointer bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                     >
                         {itemsPerPageOptions.map((option) => (
                             <option key={option} value={option}>
@@ -120,7 +120,7 @@ const Pagination = memo(function Pagination({
                             <button
                                 key={index}
                                 onClick={() => onPageChange(page as number)}
-                                className={`px-3 py-1 w-[30px] flex items-center justify-center text-sm rounded-lg transition-colors ${
+                                className={`px-3 py-1 w-[30px] flex items-center justify-center cursor-pointer text-sm rounded-lg transition-colors ${
                                     page === currentPage
                                         ? 'bg-blue-600 text-white font-semibold'
                                         : 'bg-white border border-gray-300 hover:bg-gray-50'

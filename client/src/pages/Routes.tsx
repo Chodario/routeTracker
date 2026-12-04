@@ -467,7 +467,7 @@ function MyRoutes() {
                     <div className={viewMode === 'list' ? 'flex flex-col justify-center w-19/20' : 'grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4'}>
                         
                         {viewMode === 'list' && (
-                            <div className='bg-blue-100 text-gray-800 w-full border-b border-gray-200 flex items-center h-[30px] pr-2'>
+                            <div className='rounded-tl-md rounded-tr-md bg-blue-100 text-gray-800 w-full border-b border-gray-200 flex items-center h-[30px] pr-2'>
                                 {isBulkMode && (
                                     <div className="flex items-center justify-center min-w-[35px] w-[35px] border-r border-gray-300 h-full">
                                         <input
@@ -509,6 +509,7 @@ function MyRoutes() {
                                 onToggleSelect={handleToggleSelect}
                             />
                         ))}
+                        <div className="h-[10px] w-full bg-blue-200 rounded-bl-md rounded-br-md"></div>
                     </div>
                 )}
                 <Pagination

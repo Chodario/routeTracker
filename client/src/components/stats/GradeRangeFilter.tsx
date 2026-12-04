@@ -20,7 +20,7 @@ const GradeRangeFilter = memo(function GradeRangeFilter({
     const hasFilter = minGrade || maxGrade;
 
     return (
-        <div className="flex flex-wrap items-center gap-3 mb-4 bg-white rounded-lg shadow-sm p-3 border border-gray-200">
+        <div className="flex flex-wrap items-center h-[57px] gap-3 bg-white rounded-lg shadow-sm p-3 border border-gray-200">
             <span className="text-sm font-medium text-gray-700">Grade Range:</span>
             
             <select
@@ -50,7 +50,7 @@ const GradeRangeFilter = memo(function GradeRangeFilter({
             {hasFilter && (
                 <button
                     onClick={onClear}
-                    className="text-sm text-blue-600 hover:text-blue-800 hover:underline transition-colors"
+                    className="text-sm text-blue-600 hover:text-blue-800 cursor-pointer hover:underline transition-colors"
                 >
                     Clear
                 </button>

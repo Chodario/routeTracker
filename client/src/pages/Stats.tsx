@@ -8,6 +8,8 @@ import RoutePyramid from '../components/stats/RoutePyramid';
 import GraphToggle from '../components/stats/GraphToggle';
 import StyleLabels from '../components/stats/StyleLabels';
 import GradeRangeFilter from '../components/stats/GradeRangeFilter';
+import DateRangeFilter from '../components/stats/DateRangeFilter';
+import StyleFilter from '../components/stats/StyleFilter';
 
 
 interface Route {
@@ -44,11 +46,27 @@ function Stats() {
     const [error, setError] = useState('');
 
     const [activeTab, setActiveTab] = useState<'sport' | 'boulder'>('sport');
-    const [selectedGrades, setSelectedGrades] = useState<string[]>([]);
+    // const [selectedGrades, setSelectedGrades] = useState<string[]>([]);
     const [graphView, setGraphView] = useState<'chart' | 'pyramid'>('chart');
 
     const [minGrade, setMinGrade] = useState<string>('');
     const [maxGrade, setMaxGrade] = useState<string>('');
+
+    const [startDate, setStartDate] = useState<string>('');
+    const [endDate, setEndDate] = useState<string>('');
+
+    const ALL_STYLES: ClimbStyle[] = ['redpoint', 'flash', 'onsight'];
+    const [selectedStyles, setSelectedStyles] = useState<ClimbStyle[]>(ALL_STYLES);
+
+    const handleToggleStyle = (style: ClimbStyle) => {
+        setSelectedStyles(prev => {
+            if (prev.includes(style)) {
+                if (prev.length === 1) return prev; // keep at least one active
+                return prev.filter(s => s !== style);
+            }
+            return [...prev, style];
+        });
+    };
 
     // Fetch user routes
     const fetchRoutes = async () => {
@@ -76,15 +94,29 @@ function Stats() {
     }
 
     // Filter routes by type
-    const sportRoutes = useMemo(() => routes.filter(r => r.route_type === 'sport'), [routes]);
-    const boulderRoutes = useMemo(() => routes.filter(r => r.route_type === 'boulder'), [routes]);
+    // const sportRoutes = useMemo(() => routes.filter(r => r.route_type === 'sport'), [routes]);
+    // const boulderRoutes = useMemo(() => routes.filter(r => r.route_type === 'boulder'), [routes]);
 
     // Build grade distribution structure
     const gradeDistribution = useMemo(() => {
 
-        const activeRoutes = activeTab === 'sport' 
+        const typeRoutes = activeTab === 'sport' 
             ? routes.filter(r => r.route_type === 'sport')
             : routes.filter(r => r.route_type === 'boulder');
+
+        const activeRoutes = typeRoutes.filter(r => {
+            if (!startDate && !endDate) return true;
+            if (!r.route_date) return false;
+
+            const dateOnly = r.route_date.slice(0, 10);
+            if (startDate && dateOnly < startDate) return false;
+            if (endDate && dateOnly > endDate) return false;
+            return true;
+        })
+
+        if (activeRoutes.length === 0) {
+            return {};
+        }
         
         const gradeList = activeTab === 'sport' ? sportGrades : boulderGrades;
 
@@ -124,7 +156,7 @@ function Stats() {
         });
 
         return distribution;
-    }, [routes, activeTab]);
+    }, [routes, activeTab, startDate, endDate]);
 
     const fullGradeList = activeTab === 'sport' ? sportGrades : boulderGrades;
 
@@ -134,12 +166,22 @@ function Stats() {
         setMaxGrade('');
     };
 
+    const handleClearDates = () => {
+        setStartDate('');
+        setEndDate('');
+    };
+
+    const handleClearStyles = () => {
+        setSelectedStyles(ALL_STYLES);
+    };
+
+
     // Filter distribution based on selected grade range
     const filteredDistribution = useMemo(() => {
 
-        if (!minGrade && !maxGrade) {
-            return gradeDistribution;
-        }
+        const activeStyleSet = new Set(
+            selectedStyles.length > 0 ? selectedStyles : ALL_STYLES
+        );
 
         const userGrades = Object.keys(gradeDistribution);
 
@@ -147,32 +189,54 @@ function Stats() {
             return {};
         }
 
-        const userGradeIndexes = userGrades.map(g => fullGradeList.indexOf(g));
-        const userMinIndex = Math.min(...userGradeIndexes);
-        const userMaxIndex = Math.max(...userGradeIndexes);
+        let minIdx = 0;
+        let maxIdx = fullGradeList.length - 1;
 
-        const minIdx = minGrade 
-        ? Math.max(fullGradeList.indexOf(minGrade), userMinIndex)
-        : userMinIndex;
+        if (minGrade || maxGrade) {
+            const userGradeIndexes = userGrades
+                .map(g => fullGradeList.indexOf(g))
+                .filter(idx => idx >= 0);
 
-        const maxIdx = maxGrade 
-        ? Math.min(fullGradeList.indexOf(maxGrade), userMaxIndex)
-        : userMaxIndex;
+            if (userGradeIndexes.length === 0) {
+                return {};
+            }
 
-        if (minIdx > maxIdx) {
-            return {};
+            const userMinIndex = Math.min(...userGradeIndexes);
+            const userMaxIndex = Math.max(...userGradeIndexes);
+
+            minIdx = minGrade
+                ? Math.max(fullGradeList.indexOf(minGrade), userMinIndex)
+                : userMinIndex;
+
+            maxIdx = maxGrade
+                ? Math.min(fullGradeList.indexOf(maxGrade), userMaxIndex)
+                : userMaxIndex;
+
+            if (minIdx > maxIdx) {
+                return {};
+            }
         }
         
         const filtered: GradeStats = {};
         Object.keys(gradeDistribution).forEach(grade => {
             const idx = fullGradeList.indexOf(grade);
             if (idx >= minIdx && idx <= maxIdx) {
-                filtered[grade] = gradeDistribution[grade];
+                const base = gradeDistribution[grade];
+                const redpoint = activeStyleSet.has('redpoint') ? base.redpoint : 0;
+                const flash = activeStyleSet.has('flash') ? base.flash : 0;
+                const onsight = activeStyleSet.has('onsight') ? base.onsight : 0;
+
+                filtered[grade] = {
+                    redpoint,
+                    flash,
+                    onsight,
+                    total: redpoint + flash + onsight,
+                };
             }
         });
 
         return filtered;
-    }, [gradeDistribution, minGrade, maxGrade, fullGradeList]);
+    }, [gradeDistribution, minGrade, maxGrade, fullGradeList, selectedStyles]);
 
     // Calculate max for bar scaling
     const filteredMaxCount = useMemo(() => {
@@ -184,13 +248,13 @@ function Stats() {
     }, [filteredDistribution]);
 
     return (
-        <div className="w-full h-full bg-gray-50 pt-[55px] pb-[80px] md:pb-0">
+        <div className="w-full min-h-full bg-gray-50 pt-[55px] pb-[80px] md:pb-0">
             <StatsTopBar 
                 onToggle={handleTabToggle}
                 activeTab={activeTab}
             />
             <div className='w-full flex flex-col items-center'>
-                <div className='flex flex-col items-center pt-14 md:pb-4 pb-[86px]'>
+                <div className='flex flex-col items-center pt-14 md:pb-4 pb-[0px]'>
                     {graphView === 'chart' && (
                         <RouteChart 
                             distribution={filteredDistribution}
@@ -209,14 +273,28 @@ function Stats() {
                         <StyleLabels />
                     </div>
                     <div className='mt-3'>
-                        <GradeRangeFilter 
-                            fullGradeList={fullGradeList}
-                            maxGrade={maxGrade}
-                            minGrade={minGrade}
-                            onMaxGradeChange={setMaxGrade}
-                            onMinGradeChange={setMinGrade}
-                            onClear={handleClearGrades}
-                        />
+                        <div className='flex flex-wrap items-center justify-center gap-2 mb-4'>
+                            <GradeRangeFilter 
+                                fullGradeList={fullGradeList}
+                                maxGrade={maxGrade}
+                                minGrade={minGrade}
+                                onMaxGradeChange={setMaxGrade}
+                                onMinGradeChange={setMinGrade}
+                                onClear={handleClearGrades}
+                            />
+                            <DateRangeFilter
+                                startDate={startDate}
+                                endDate={endDate}
+                                onStartDateChange={setStartDate}
+                                onEndDateChange={setEndDate}
+                                onClear={handleClearDates}
+                            />
+                            <StyleFilter
+                                selectedStyles={selectedStyles}
+                                onToggleStyle={handleToggleStyle}
+                                onClear={handleClearStyles}
+                            />
+                        </div>
                     </div>
                     <div className='mb-4'>
                         <GraphToggle 
